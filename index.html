@@ -651,6 +651,70 @@
     }
     .api-link:hover { text-decoration: underline; }
 
+    /* Multimodal Dropzone (Text / Image -> AI Prompt) */
+    .dropzone {
+      border: 1.5px dashed rgba(45, 212, 191, 0.38);
+      background: var(--inset);
+      border-radius: var(--radius-sm);
+      padding: 20px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--flow);
+      background: rgba(45, 212, 191, 0.07);
+    }
+
+    .img-preview-box {
+      position: relative;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--border-hover);
+      background: var(--inset);
+    }
+    .img-preview-box img {
+      display: block;
+      width: 100%;
+      max-height: 240px;
+      object-fit: contain;
+      background: #0b0d12;
+    }
+    .img-preview-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      font-size: 13px;
+      color: var(--text-2);
+      border-top: 1px solid var(--border);
+    }
+
+    .ai-insight-card {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.08), rgba(45, 212, 191, 0.08));
+      border: 1px solid rgba(45, 212, 191, 0.3);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      font-size: 14.5px;
+      line-height: 1.7;
+    }
+
+    .ai-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
+    }
+    .ai-badge {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 99px;
+      background: var(--inset);
+      border: 1px solid var(--border-hover);
+      color: #fde68a;
+    }
+
     /* Lyrics Structure Pills */
     .struct-bar {
       display: flex;
@@ -808,6 +872,7 @@
 
       <nav class="nav-tabs" role="tablist" aria-label="主要功能">
         <button class="nav-tab active" data-tab="style" role="tab" aria-selected="true" type="button">風格提示詞</button>
+        <button class="nav-tab" data-tab="ai_analyze" role="tab" aria-selected="false" type="button">✨ 圖文轉提示詞</button>
         <button class="nav-tab" data-tab="lyrics" role="tab" aria-selected="false" type="button">歌詞與校音</button>
         <button class="nav-tab" data-tab="guide" role="tab" aria-selected="false" type="button">使用秘訣</button>
       </nav>
@@ -1199,6 +1264,154 @@
         </div>
       </section>
     </div>
+
+    <!-- TAB: AI MULTIMODAL ANALYZER (Text + Image + Gemini API Key -> Auto Prompts) -->
+    <section class="studio-grid hidden" id="aiAnalyzePanel" aria-label="AI 圖文轉音樂提示詞">
+      <!-- Left: Input Text / Image + Gemini API Key -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">✨ 貼入文字或圖片，由 Gemini 判定最適合的提示詞</h2>
+        </div>
+
+        <div class="stack">
+          <div class="field">
+            <label class="field-label" for="aiSourceText">
+              <span>1. 貼上任何內容（故事、課文、MV 腳本、貼文、心情筆記…）</span>
+              <span class="small muted mono" id="aiTextCounter">0/3000</span>
+            </label>
+            <textarea id="aiSourceText" rows="5" maxlength="3000" placeholder="貼上你想做成歌曲的文字內容；若只想用圖片判斷，此欄也可以留白..."></textarea>
+          </div>
+
+          <div class="field">
+            <div class="field-label">
+              <span>2. 上傳或貼上參考圖片（支援拖曳、點選，或直接 Ctrl+V 貼圖）</span>
+            </div>
+            <input type="file" id="aiImageInput" accept="image/*" class="hidden" />
+            <div class="dropzone" id="aiDropzone" tabindex="0" role="button" aria-label="點擊或拖曳上傳圖片">
+              <div style="font-size:15px;font-weight:600;color:var(--text);">🖼️ 點擊選擇圖片、拖曳到此，或直接按 Ctrl + V 貼上截圖</div>
+              <div class="small muted" style="margin-top:4px;">AI 會自動讀取圖片的色彩氛圍、場景故事與情緒張力，轉化為專屬曲風與編曲（自動壓縮加速傳送）</div>
+            </div>
+            <div class="img-preview-box hidden" id="aiImgPreviewBox">
+              <img id="aiImgPreview" alt="已上傳的參考圖片預覽" />
+              <div class="img-preview-bar">
+                <span id="aiImgMeta">已載入圖片</span>
+                <button class="btn btn-xs btn-ghost" id="aiRemoveImgBtn" type="button">✕ 移除圖片</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label class="field-label" for="aiTargetLangSelect">目標演唱與歌詞語言</label>
+              <select id="aiTargetLangSelect">
+                <option value="zh-TW">繁體中文（台灣發音）</option>
+                <option value="en">English（英文）</option>
+                <option value="ja">日本語（日文）</option>
+                <option value="ko">한국어（韓文）</option>
+                <option value="instrumental">純音樂（無人聲）</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="aiAnalyzeModelSelect">Gemini 模型</label>
+              <select id="aiAnalyzeModelSelect">
+                <option value="gemini-2.5-flash">gemini-2.5-flash（快速多模態推薦）</option>
+                <option value="gemini-2.5-pro">gemini-2.5-pro（深度文案與作詞）</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="check-row">
+            <input type="checkbox" id="aiTaiwanAccentCheck" checked />
+            <span>🇹🇼 中文歌曲鎖定台灣人自然發音（台北華語腔，自動排除捲舌／兒化音）</span>
+          </label>
+
+          <div class="field" style="padding-top:12px;border-top:1px solid var(--border);gap:8px;">
+            <div class="field-label">
+              <span>3. 輸入您的 Gemini API Key（僅存於本機瀏覽器）</span>
+              <a class="api-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">🔑 免費取得 Gemini API Key ↗</a>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input type="password" id="aiAnalyzeKeyInput" placeholder="貼上 Gemini API Key (AIzaSy...)" style="flex:1;min-width:200px;" autocomplete="off" />
+              <button class="btn btn-sm" id="aiSaveKeyBtn" type="button">儲存金鑰</button>
+            </div>
+          </div>
+
+          <button class="btn btn-flow" id="runAiAnalyzeBtn" style="width:100%;padding:13px;font-size:16px;" type="button">
+            ✨ 由 Gemini 判定曲風並生成雙平台提示詞
+          </button>
+        </div>
+      </div>
+
+      <!-- Right: AI Judgment Report + Dual Prompts + One-Click Sync -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🧠 AI 判定結果與專屬提示詞</h2>
+          <button class="btn btn-sm hidden" id="aiApplyToStudioBtn" type="button">🎛️ 帶入主工作台微調</button>
+        </div>
+
+        <div id="aiEmptyState" class="zh-box" style="text-align:center;padding:34px 20px;">
+          <div style="font-size:16px;font-weight:700;color:var(--text);margin-bottom:8px;">尚未分析內容</div>
+          <div>在左側貼上一段文字或上傳／貼上圖片，輸入 Gemini API Key 後點擊分析，AI 會自動判斷：</div>
+          <div style="margin-top:10px;color:var(--flow);">曲風與氛圍 · 最適 BPM 拍速 · 人聲配置 · Suno 英文＋中文翻譯 · Flow Music 敘事提示詞 · 專屬結構化原創歌詞</div>
+        </div>
+
+        <div id="aiResultWrap" class="stack hidden">
+          <!-- AI Analysis Summary -->
+          <div class="ai-insight-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+              <strong style="font-size:16px;color:#fffbeb;" id="aiResTitle">建議歌名</strong>
+              <button class="btn btn-xs" id="aiPreviewGenreBtn" type="button">▶ 試聽 AI 推薦曲風</button>
+            </div>
+            <div id="aiResAnalysis" style="color:var(--text-2);"></div>
+            <div class="ai-badges" id="aiResBadges"></div>
+          </div>
+
+          <!-- Output Platform Switch -->
+          <div class="platform-switch" style="margin-bottom:0;">
+            <button class="platform-btn active" data-ai-plat="suno" type="button">🟠 Suno 提示詞</button>
+            <button class="platform-btn" data-ai-plat="flow" type="button">🟢 Flow Music (Lyria 4)</button>
+          </div>
+
+          <!-- AI Suno View -->
+          <div id="aiSunoOut" class="stack">
+            <textarea id="aiResSunoEn" class="mono-box" rows="5" aria-label="AI 產生的 Suno 英文提示詞"></textarea>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-suno btn-sm" id="copyAiSunoBtn" type="button">📋 複製英文貼到 Suno</button>
+              <button class="btn btn-sm" id="copyAiExcludeBtn" type="button">📋 複製 Exclude Styles</button>
+            </div>
+            <div class="zh-box">
+              <div class="zh-box-head">🇹🇼 Suno 提示詞中文翻譯</div>
+              <div id="aiResSunoZh"></div>
+            </div>
+            <div class="small muted" id="aiResExcludeLine"></div>
+          </div>
+
+          <!-- AI Flow View -->
+          <div id="aiFlowOut" class="stack hidden">
+            <textarea id="aiResFlowEn" class="mono-box" rows="5" aria-label="AI 產生的 Flow Music 英文提示詞"></textarea>
+            <div>
+              <button class="btn btn-flow btn-sm" id="copyAiFlowBtn" type="button">📋 複製英文貼到 Flow Music</button>
+            </div>
+            <div class="zh-box">
+              <div class="zh-box-head">🇹🇼 Flow Music 提示詞中文翻譯</div>
+              <div id="aiResFlowZh"></div>
+            </div>
+          </div>
+
+          <!-- AI Generated Lyrics preview + quick jump to Polyphone Checker -->
+          <details class="drawer" id="aiLyricsDrawer" open>
+            <summary>📝 AI 依圖文內容創作的結構化歌詞</summary>
+            <div class="drawer-body" style="gap:10px;">
+              <textarea id="aiResLyrics" class="mono-box" rows="8"></textarea>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-sm" id="copyAiLyricsBtn" type="button">📋 複製歌詞</button>
+                <button class="btn btn-sm btn-suno" id="aiSendToPolyBtn" type="button">🇹🇼 送去「歌詞與校音」檢查破音字</button>
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
 
     <!-- TAB 3: Clean Guide -->
     <section class="card hidden" id="guidePanel" aria-label="雙平台使用秘訣">
@@ -1827,6 +2040,10 @@
         lastFlowVariants: { narrative: '', timeline: '' },
         lastFlowVariantsZh: { narrative: '', timeline: '' },
         lastTitle: '',
+        aiImageBase64: '',
+        aiImageMime: 'image/jpeg',
+        aiLastResult: null,
+        aiOutPlatform: 'suno',
         history: []
       };
 
@@ -1851,7 +2068,7 @@
         splitTrackCard: $('splitTrackCard'), splitBpmTag: $('splitBpmTag'),
         trackAOutput: $('trackAOutput'), trackAZh: $('trackAZh'), trackBOutput: $('trackBOutput'), trackBZh: $('trackBZh'),
         flowCharBadge: $('flowCharBadge'), flowPromptOutput: $('flowPromptOutput'), flowPromptZh: $('flowPromptZh'), flowEditCmds: $('flowEditCmds'),
-        mainWorkspace: $('mainWorkspace'), presetStrip: $('presetStrip'),
+        mainWorkspace: $('mainWorkspace'), presetStrip: $('presetStrip'), aiAnalyzePanel: $('aiAnalyzePanel'),
         styleResultsPanel: $('styleResultsPanel'), lyricsResultsPanel: $('lyricsResultsPanel'), guidePanel: $('guidePanel'),
         lyricsLangBadge: $('lyricsLangBadge'), lyricsSyntaxSelect: $('lyricsSyntaxSelect'),
         structureFlow: $('structureFlow'), addSectionChips: $('addSectionChips'),
@@ -1953,7 +2170,10 @@
 
         try {
           const savedKey = localStorage.getItem(STORAGE_KEY);
-          if (savedKey) dom.geminiKeyInput.value = savedKey;
+          if (savedKey) {
+            dom.geminiKeyInput.value = savedKey;
+            if ($('aiAnalyzeKeyInput')) $('aiAnalyzeKeyInput').value = savedKey;
+          }
           const savedHist = JSON.parse(localStorage.getItem(STORAGE_HISTORY) || '[]');
           if (Array.isArray(savedHist)) state.history = savedHist;
         } catch (_) {}
@@ -2546,6 +2766,236 @@
         showToast('已匯出 Markdown 提示詞包！');
       }
 
+      function saveSharedGeminiKey(rawVal) {
+        const k = (rawVal || '').trim();
+        dom.geminiKeyInput.value = k;
+        if ($('aiAnalyzeKeyInput')) $('aiAnalyzeKeyInput').value = k;
+        try { if (k) localStorage.setItem(STORAGE_KEY, k); else localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+        showToast(k ? '已於本機儲存 Gemini API Key（全站共用）' : '已清除 API Key');
+      }
+
+      function loadImageFileForGemini(file) {
+        if (!file || !file.type.startsWith('image/')) return showToast('請選擇圖片檔案（PNG / JPG / WebP）');
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            // Compress & resize cleanly on canvas (max 1280px) for fast reliable Gemini multimodal upload
+            const maxDim = 1280;
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              const ratio = Math.min(maxDim / w, maxDim / h);
+              w = Math.round(w * ratio);
+              h = Math.round(h * ratio);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+            state.aiImageBase64 = dataUrl.split(',')[1];
+            state.aiImageMime = 'image/jpeg';
+            $('aiImgPreview').src = dataUrl;
+            $('aiImgMeta').textContent = `${file.name || '剪貼簿圖片'} (${w}×${h})`;
+            $('aiDropzone').classList.add('hidden');
+            $('aiImgPreviewBox').classList.remove('hidden');
+            showToast('已載入圖片，可按「由 Gemini 判定曲風」');
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function clearAiImage() {
+        state.aiImageBase64 = '';
+        $('aiImageInput').value = '';
+        $('aiImgPreview').src = '';
+        $('aiImgPreviewBox').classList.add('hidden');
+        $('aiDropzone').classList.remove('hidden');
+      }
+
+      function parseGeminiJsonSafe(text) {
+        const cleaned = String(text || '').trim().replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim();
+        return JSON.parse(cleaned);
+      }
+
+      function applyAiAnalysisToStudio(res, jumpToTab = null) {
+        if (!res) return;
+        const validGenre = GENRES.some((g) => g.id === res.genre_id) ? res.genre_id : 'mandopop';
+        const validMood = MOODS.some((m) => m.id === res.mood_id) ? res.mood_id : 'healing';
+        const validRole = VOCAL_ROLES.some((r) => r.id === res.vocal_role_id) ? res.vocal_role_id : 'female_solo';
+        const validTimbre = VOCAL_TIMBRES.some((t) => t.id === res.vocal_timbre_id) ? res.vocal_timbre_id : 'breathy';
+        const targetLang = $('aiTargetLangSelect').value;
+        const bpm = Math.max(60, Math.min(185, parseInt(res.bpm, 10) || 100));
+
+        dom.genreSelect.value = validGenre;
+        dom.moodSelect.value = validMood;
+        dom.vocalRoleSelect.value = targetLang === 'instrumental' ? 'instrumental' : validRole;
+        dom.vocalTimbreSelect.value = validTimbre;
+        dom.bpmSlider.value = bpm;
+        dom.bpmValue.textContent = bpm;
+        if (targetLang !== 'instrumental') dom.lyricsLangSelect.value = targetLang;
+        dom.taiwanAccentCheck.checked = $('aiTaiwanAccentCheck').checked;
+        if (res.key && KEYS.includes(res.key)) dom.keySelect.value = res.key;
+
+        state.lastTitle = res.title || state.lastTitle;
+        dom.sunoSuggestedTitle.textContent = state.lastTitle;
+        dom.lyricsSongTitle.textContent = state.lastTitle;
+
+        if (res.suno_style) {
+          state.lastSunoVariants.balanced = res.suno_style;
+          dom.sunoStyleOutput.value = res.suno_style;
+        }
+        if (res.suno_style_zh) {
+          state.lastSunoVariantsZh.balanced = res.suno_style_zh;
+          dom.sunoStyleZh.textContent = res.suno_style_zh;
+        }
+        if (res.suno_exclude) {
+          const cleanEx = cleanExcludeString(res.suno_exclude);
+          dom.sunoExcludeOutput.value = cleanEx;
+          dom.sunoExcludeZh.textContent = res.suno_exclude_zh ? `中文：${res.suno_exclude_zh}` : `中文：${translateTokenListToZh(cleanEx)}`;
+        }
+        if (res.flow_music_prompt) {
+          state.lastFlowVariants.narrative = res.flow_music_prompt;
+          dom.flowPromptOutput.value = res.flow_music_prompt;
+        }
+        if (res.flow_music_prompt_zh) {
+          state.lastFlowVariantsZh.narrative = res.flow_music_prompt_zh;
+          dom.flowPromptZh.textContent = res.flow_music_prompt_zh;
+        }
+        if (res.lyrics) {
+          dom.lyricsOutput.value = res.lyrics;
+          updateLyricsMetricsAndPolyphones();
+        }
+        updateSunoMeter();
+        updateFlowMeter();
+        if (jumpToTab) switchTab(jumpToTab);
+      }
+
+      async function runMultimodalAnalyze() {
+        const srcText = $('aiSourceText').value.trim();
+        const hasImg = Boolean(state.aiImageBase64);
+        const apiKey = $('aiAnalyzeKeyInput').value.trim() || dom.geminiKeyInput.value.trim();
+
+        if (!srcText && !hasImg) return showToast('請先貼上一段文字或上傳一張圖片！');
+        if (!apiKey) return showToast('請先填入您的 Gemini API Key（可點右上免費取得連結）');
+
+        saveSharedGeminiKey(apiKey);
+        const model = $('aiAnalyzeModelSelect').value;
+        const targetLang = $('aiTargetLangSelect').value;
+        const twLock = $('aiTaiwanAccentCheck').checked;
+        const btn = $('runAiAnalyzeBtn');
+        btn.disabled = true;
+        btn.textContent = '⏳ Gemini 正在判讀內容與設計音樂提示詞...';
+
+        const genreIds = GENRES.map((g) => g.id).join(', ');
+        const moodIds = MOODS.map((m) => m.id).join(', ');
+        const roleIds = VOCAL_ROLES.map((r) => r.id).join(', ');
+        const timbreIds = VOCAL_TIMBRES.map((t) => t.id).join(', ');
+
+        const sysPrompt = `You are a world-class music director specializing in Suno v4.5/v5 and Google Flow Music (Lyria 4).
+Analyze the user's provided text and/or image deeply (visual lighting, colors, story, emotional arc, setting, energy) and determine the IDEAL musical direction.
+Target language: ${targetLang === 'instrumental' ? 'Purely instrumental (no vocals)' : targetLang}.
+${(twLock && targetLang === 'zh-TW') ? 'CRITICAL PRONUNCIATION RULE: For Taiwanese Mandarin singing, suno_style and flow_music_prompt MUST specify "authentic Taiwanese Mandarin (native Taipei Mandopop accent, soft natural Taiwanese pronunciation)", and suno_exclude MUST include "northern Beijing accent, heavy erhua retroflex pronunciation".' : ''}
+
+Choose best matching IDs strictly from these lists:
+- genre_id: [${genreIds}]
+- mood_id: [${moodIds}]
+- vocal_role_id: [${roleIds}]
+- vocal_timbre_id: [${timbreIds}]
+
+Return ONLY valid JSON (no markdown fences) with these exact keys:
+{
+  "title": "evocative song title in target language",
+  "analysis_zh": "2-3 concise sentences in Traditional Chinese explaining what you observed in the text/image and why this genre, BPM, instrumentation, and vocal style fit best",
+  "genre_id": "one id from genre_id list",
+  "mood_id": "one id from mood_id list",
+  "vocal_role_id": "one id from vocal_role_id list",
+  "vocal_timbre_id": "one id from vocal_timbre_id list",
+  "bpm": 108,
+  "key": "C Major",
+  "suno_style": "high-precision English Suno v4.5/v5 Style of Music prompt (400-650 chars, front-loaded genre/era, concrete instruments, exact BPM, vocal profile, mix character; NO artist names, NO filler words like best/masterpiece)",
+  "suno_style_zh": "accurate, natural Traditional Chinese translation of suno_style",
+  "suno_exclude": "comma-separated negative tags WITHOUT the words 'no' or 'exclude'",
+  "suno_exclude_zh": "Traditional Chinese translation of suno_exclude",
+  "flow_music_prompt": "natural English 6-layer Google Flow Music (Lyria 4) narrative prompt covering Genre/Era, Mood, Instrumentation, Tempo/Rhythm, Vocals/Language, and Subject/Arrangement Arc",
+  "flow_music_prompt_zh": "accurate, natural Traditional Chinese translation of flow_music_prompt",
+  "lyrics": "${targetLang === 'instrumental' ? '[Intro]\\n[Main Theme]\\n[Bridge]\\n[Outro]' : `original, vivid, singable structured lyrics strictly in ${targetLang} with [Intro], [Verse 1], [Pre-Chorus], [Chorus], [Verse 2], [Bridge], [Outro] tags inspired directly by the user's text/image`}"
+}`;
+
+        const parts = [{ text: sysPrompt }];
+        if (srcText) parts.push({ text: `User text content:\n${srcText}` });
+        if (hasImg) parts.push({ inline_data: { mime_type: state.aiImageMime, data: state.aiImageBase64 } });
+
+        try {
+          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts }],
+              generationConfig: { responseMimeType: 'application/json', temperature: 0.75 }
+            })
+          });
+          if (!resp.ok) {
+            const errBody = await resp.text().catch(() => '');
+            if (resp.status === 400 || resp.status === 403) throw new Error('API Key 無效或權限不足，請確認金鑰是否正確');
+            if (resp.status === 429) throw new Error('目前免費額度請求過於頻繁，請稍候再試');
+            throw new Error(`HTTP ${resp.status} ${errBody.slice(0, 80)}`);
+          }
+          const data = await resp.json();
+          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          const res = parseGeminiJsonSafe(rawText);
+          state.aiLastResult = res;
+
+          // Render result panel
+          const gObj = pickObj(GENRES, res.genre_id);
+          const mObj = pickObj(MOODS, res.mood_id);
+          const rObj = pickObj(VOCAL_ROLES, res.vocal_role_id);
+          const cleanEx = cleanExcludeString(res.suno_exclude || '');
+
+          $('aiResTitle').textContent = `🎵 建議歌名：${res.title || 'AI 專屬創作'}`;
+          $('aiResAnalysis').textContent = res.analysis_zh || '已完成內容解析並產生對應提示詞。';
+          $('aiResBadges').innerHTML = [
+            `曲風：${gObj.label.split(' (')[0]}`,
+            `氛圍：${mObj.label}`,
+            `${parseInt(res.bpm, 10) || 100} BPM`,
+            res.key || '',
+            `人聲：${targetLang === 'instrumental' ? '純音樂' : rObj.label}`
+          ].filter(Boolean).map((b) => `<span class="ai-badge">${escapeHtml(b)}</span>`).join('');
+
+          $('aiResSunoEn').value = res.suno_style || '';
+          $('aiResSunoZh').textContent = res.suno_style_zh || translateTokenListToZh(res.suno_style || '');
+          $('aiResExcludeLine').textContent = cleanEx
+            ? `🚫 Exclude Styles：${cleanEx}（中文：${res.suno_exclude_zh || translateTokenListToZh(cleanEx)}）`
+            : '';
+
+          $('aiResFlowEn').value = res.flow_music_prompt || '';
+          $('aiResFlowZh').textContent = res.flow_music_prompt_zh || '';
+          $('aiResLyrics').value = res.lyrics || '';
+
+          $('aiEmptyState').classList.add('hidden');
+          $('aiResultWrap').classList.remove('hidden');
+          $('aiApplyToStudioBtn').classList.remove('hidden');
+
+          // Also sync into main studio & save history
+          applyAiAnalysisToStudio(res, null);
+          state.history.unshift({
+            id: Date.now(), time: new Date().toLocaleString('zh-TW', { hour12: false }),
+            title: `✨ ${res.title || 'AI 圖文解析'}`, genreLabel: gObj.label.split(' (')[0],
+            bpm: parseInt(res.bpm, 10) || 100, sunoPrompt: res.suno_style || '',
+            flowPrompt: res.flow_music_prompt || '', snapshot: captureFormSnapshot()
+          });
+          state.history = state.history.slice(0, 20);
+          try { localStorage.setItem(STORAGE_HISTORY, JSON.stringify(state.history)); } catch (_) {}
+          renderHistory();
+          showToast('✨ Gemini 解析完成！已同步產生 Suno 與 Flow 雙平台提示詞');
+        } catch (err) {
+          showToast(`解析失敗：${err.message}`);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '✨ 由 Gemini 判定曲風並生成雙平台提示詞';
+        }
+      }
+
       async function runGeminiEnhancement() {
         const apiKey = dom.geminiKeyInput.value.trim();
         if (!apiKey) return showToast('請先填入 Gemini API Key（不填也可免費離線使用）');
@@ -2885,6 +3335,7 @@ Return ONLY JSON: {"title":"","suno_style":"","suno_style_zh":"","suno_exclude":
         const isWork = tabName === 'style' || tabName === 'lyrics';
         dom.mainWorkspace.classList.toggle('hidden', !isWork);
         dom.presetStrip.classList.toggle('hidden', !isWork);
+        dom.aiAnalyzePanel.classList.toggle('hidden', tabName !== 'ai_analyze');
         dom.styleResultsPanel.classList.toggle('hidden', tabName !== 'style');
         dom.lyricsResultsPanel.classList.toggle('hidden', tabName !== 'lyrics');
         dom.guidePanel.classList.toggle('hidden', tabName !== 'guide');
@@ -3017,13 +3468,52 @@ Return ONLY JSON: {"title":"","suno_style":"","suno_style_zh":"","suno_exclude":
         dom.historyModal.addEventListener('click', (e) => { if (e.target === dom.historyModal) dom.historyModal.classList.add('hidden'); });
         $('clearHistoryBtn').addEventListener('click', () => { state.history = []; try { localStorage.removeItem(STORAGE_HISTORY); } catch (_) {} renderHistory(); showToast('已清空紀錄'); });
 
-        // Gemini
-        $('saveGeminiKeyBtn').addEventListener('click', () => {
-          const k = dom.geminiKeyInput.value.trim();
-          try { if (k) localStorage.setItem(STORAGE_KEY, k); else localStorage.removeItem(STORAGE_KEY); } catch (_) {}
-          showToast(k ? '已於本機儲存 API Key' : '已清除 API Key');
-        });
+        // Gemini (shared key between Advanced Drawer & AI Multimodal Tab)
+        $('saveGeminiKeyBtn').addEventListener('click', () => saveSharedGeminiKey(dom.geminiKeyInput.value));
+        $('aiSaveKeyBtn').addEventListener('click', () => saveSharedGeminiKey($('aiAnalyzeKeyInput').value));
         $('runGeminiEnhanceBtn').addEventListener('click', runGeminiEnhancement);
+        $('runAiAnalyzeBtn').addEventListener('click', runMultimodalAnalyze);
+
+        // Multimodal Text/Image upload, drag-and-drop & Ctrl+V paste
+        $('aiSourceText').addEventListener('input', () => { $('aiTextCounter').textContent = `${$('aiSourceText').value.length}/3000`; });
+        const dz = $('aiDropzone');
+        dz.addEventListener('click', () => $('aiImageInput').click());
+        dz.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('aiImageInput').click(); } });
+        $('aiImageInput').addEventListener('change', (e) => { if (e.target.files?.[0]) loadImageFileForGemini(e.target.files[0]); });
+        dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('dragover'); });
+        dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+        dz.addEventListener('drop', (e) => {
+          e.preventDefault(); dz.classList.remove('dragover');
+          if (e.dataTransfer?.files?.[0]) loadImageFileForGemini(e.dataTransfer.files[0]);
+        });
+        document.addEventListener('paste', (e) => {
+          if (state.tab !== 'ai_analyze') return;
+          const items = e.clipboardData?.items || [];
+          for (const it of items) {
+            if (it.type && it.type.startsWith('image/')) {
+              const f = it.getAsFile();
+              if (f) { loadImageFileForGemini(f); break; }
+            }
+          }
+        });
+        $('aiRemoveImgBtn').addEventListener('click', clearAiImage);
+
+        // AI Result Controls
+        document.querySelectorAll('[data-ai-plat]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.aiOutPlatform = btn.dataset.aiPlat;
+            document.querySelectorAll('[data-ai-plat]').forEach((b) => b.classList.toggle('active', b === btn));
+            $('aiSunoOut').classList.toggle('hidden', state.aiOutPlatform !== 'suno');
+            $('aiFlowOut').classList.toggle('hidden', state.aiOutPlatform !== 'flow');
+          });
+        });
+        $('aiPreviewGenreBtn').addEventListener('click', () => audioEngine.playFullGenrePreview());
+        $('aiApplyToStudioBtn').addEventListener('click', () => { applyAiAnalysisToStudio(state.aiLastResult, 'style'); showToast('已帶入主工作台，可繼續微調！'); });
+        $('aiSendToPolyBtn').addEventListener('click', () => { applyAiAnalysisToStudio(state.aiLastResult, 'lyrics'); showToast('已帶入歌詞與破音字校音頁！'); });
+        $('copyAiSunoBtn').addEventListener('click', () => copyText($('aiResSunoEn').value, '已複製英文 Suno 提示詞'));
+        $('copyAiExcludeBtn').addEventListener('click', () => copyText(cleanExcludeString(state.aiLastResult?.suno_exclude || ''), '已複製英文 Exclude Styles'));
+        $('copyAiFlowBtn').addEventListener('click', () => copyText($('aiResFlowEn').value, '已複製英文 Flow Music 提示詞'));
+        $('copyAiLyricsBtn').addEventListener('click', () => copyText($('aiResLyrics').value, '已複製 AI 原創歌詞'));
 
         // Audio
         $('playFullPreviewBtn').addEventListener('click', () => audioEngine.playFullGenrePreview());
