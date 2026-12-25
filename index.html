@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>音構工坊｜Suno × Flow Music 提示詞工具</title>
+  <title>音構工坊｜Suno × Flow Music 提示詞工具 · by coolokey</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23f59e0b'/%3E%3Cstop offset='52%25' stop-color='%23fbbf24'/%3E%3Cstop offset='100%25' stop-color='%232dd4bf'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='1.5' y='1.5' width='41' height='41' rx='11' fill='%2312151e' stroke='url(%23g)' stroke-width='2'/%3E%3Cpath d='M21 12.5A9.5 9.5 0 1 0 21 31.5' fill='none' stroke='%23fbbf24' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M23.5 12V32M23.5 22L31.5 14M25.8 20L32 30.5' fill='none' stroke='%232dd4bf' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='16.5' cy='22' r='2.3' fill='%23f59e0b'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -72,30 +73,56 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       font-weight: 700;
       font-size: 19px;
       letter-spacing: -0.01em;
+      text-decoration: none;
+      color: var(--text);
     }
 
-    .brand-dot {
-      width: 32px;
-      height: 32px;
-      border-radius: 9px;
-      background: linear-gradient(135deg, var(--suno), var(--flow));
-      display: grid;
-      place-items: center;
-      color: #0f1116;
+    .brand-logo-svg {
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 4px 12px rgba(245, 158, 11, 0.22));
+      transition: transform 0.22s ease, filter 0.22s ease;
+    }
+
+    .brand:hover .brand-logo-svg {
+      transform: translateY(-1px) scale(1.04);
+      filter: drop-shadow(0 6px 16px rgba(45, 212, 191, 0.34));
+    }
+
+    .brand-text-col {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .brand-sig {
       font-family: var(--mono);
-      font-size: 14px;
-      font-weight: 700;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.16), rgba(45, 212, 191, 0.16));
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #fde68a;
     }
 
     .brand-sub {
-      font-size: 13.5px;
+      font-size: 12.5px;
       font-weight: 500;
       color: var(--text-3);
-      margin-left: 2px;
+      margin-top: 2px;
     }
 
     .nav-tabs {
@@ -724,10 +751,49 @@
   <!-- 1. Clean Single-Line Header -->
   <header class="header">
     <div class="header-inner">
-      <div class="brand">
-        <span class="brand-dot">SF</span>
-        <span>音構工坊</span>
-        <span class="brand-sub">Suno × Flow Music</span>
+      <div class="brand" title="coolokey 音鑰聲波專屬標誌（C·K × 音樂之鑰 × 雙引擎聲波）">
+        <svg class="brand-logo-svg" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="coolokey 專屬標誌">
+          <defs>
+            <linearGradient id="ckRim" x1="2" y1="2" x2="42" y2="42" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#f59e0b" />
+              <stop offset="50%" stop-color="#fbbf24" />
+              <stop offset="100%" stop-color="#2dd4bf" />
+            </linearGradient>
+            <linearGradient id="ckBg" x1="4" y1="4" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#1b1f2c" />
+              <stop offset="100%" stop-color="#0d1017" />
+            </linearGradient>
+            <linearGradient id="ckAmber" x1="8" y1="10" x2="22" y2="34" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#fde68a" />
+              <stop offset="100%" stop-color="#f59e0b" />
+            </linearGradient>
+            <linearGradient id="ckTeal" x1="22" y1="10" x2="36" y2="34" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#99f6e4" />
+              <stop offset="100%" stop-color="#14b8a6" />
+            </linearGradient>
+          </defs>
+          <!-- Outer obsidian squircle badge with dual-engine rim -->
+          <rect x="1.5" y="1.5" width="41" height="41" rx="11.5" fill="url(#ckBg)" stroke="url(#ckRim)" stroke-width="1.6" />
+          <!-- Subtle vinyl groove resonance ring -->
+          <circle cx="22" cy="22" r="15.5" stroke="rgba(255,255,255,0.06)" stroke-width="1" stroke-dasharray="3 3" />
+          <!-- Left 'C' acoustic wave arc (coolokey C + Suno amber) -->
+          <path d="M20.5 12.2C15.1 12.2 10.8 16.6 10.8 22C10.8 27.4 15.1 31.8 20.5 31.8" stroke="url(#ckAmber)" stroke-width="3" stroke-linecap="round" />
+          <!-- Inner acoustic pulse dot (keyhole / notehead core) -->
+          <circle cx="16.4" cy="22" r="2.2" fill="#f59e0b" />
+          <!-- Right 'K' musical key stem & dynamic arms (coolokey K + Flow teal) -->
+          <path d="M23.6 11.8V32.2" stroke="url(#ckTeal)" stroke-width="2.9" stroke-linecap="round" />
+          <path d="M23.8 22L31.8 14" stroke="url(#ckTeal)" stroke-width="2.9" stroke-linecap="round" />
+          <path d="M26.2 19.8L32.4 30.8" stroke="url(#ckTeal)" stroke-width="2.9" stroke-linecap="round" />
+          <!-- Soundwave sparkle accent on top-right note tip -->
+          <circle cx="32.4" cy="13.5" r="1.7" fill="#fde68a" />
+        </svg>
+        <div class="brand-text-col">
+          <div class="brand-title-row">
+            <span>音構工坊</span>
+            <span class="brand-sig">COOLOKEY</span>
+          </div>
+          <span class="brand-sub">Suno × Flow Music Studio</span>
+        </div>
       </div>
 
       <nav class="nav-tabs" role="tablist" aria-label="主要功能">
