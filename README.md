@@ -1,4 +1,4 @@
-# 音構工坊｜Suno v4.5/v5 × Flow Music (Lyria 4) 高精準提示詞控制台
+# 大貿險家｜音構工坊 · Suno v4.5/v5 × Flow Music (Lyria 4) 提示詞工具
 
 [![GitHub Pages](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-2dd4bf?style=flat-square)](https://coolokey.github.io/suno-flow-prompt-studio/)
 
