@@ -887,6 +887,39 @@
       color: #ccfbf1;
     }
 
+    .edit-cmd-zh {
+      display: block;
+      margin-top: 4px;
+      font-family: var(--font-body);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .zh-trans-box {
+      background: rgba(242, 239, 233, 0.035);
+      border: 1px solid var(--border-hair);
+      border-left: 3px solid var(--suno);
+      border-radius: var(--radius-sm);
+      padding: 8px 11px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      white-space: pre-line;
+    }
+
+    .zh-trans-box.zh-flow { border-left-color: var(--flow); }
+    .zh-trans-box.zh-exclude { border-left-color: var(--danger); font-size: 12px; }
+
+    .zh-trans-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+      letter-spacing: 0.02em;
+    }
+
     /* Structure Builder Chips */
     .structure-flow {
       display: flex;
@@ -1287,6 +1320,13 @@
             </div>
             <div class="switch-row" style="margin-top:9px;">
               <label>
+                <input type="checkbox" id="taiwanAccentCheck" checked />
+                🇹🇼 鎖定台灣人自然中文發音（台北華語腔，排除捲舌／兒化音）
+              </label>
+              <span class="pill pill-flow">台灣腔</span>
+            </div>
+            <div class="switch-row" style="margin-top:7px;">
+              <label>
                 <input type="checkbox" id="clearDictionCheck" checked />
                 強化清晰咬字（MV 對嘴／快嘴 Rap 必開）
               </label>
@@ -1355,6 +1395,10 @@
               </div>
               <div class="meter-track"><div class="meter-fill" id="sunoMeterFill" style="width:0%;background:var(--suno);"></div></div>
               <textarea id="sunoStyleOutput" class="mono-textarea" rows="5" aria-label="Suno 風格提示詞"></textarea>
+              <div class="zh-trans-box" id="sunoStyleZhBox">
+                <span class="zh-trans-label">🇹🇼 中文翻譯對照（僅供閱讀，複製鈕會複製上方純英文）</span>
+                <div id="sunoStyleZh"></div>
+              </div>
               <div class="output-foot">
                 <span id="sunoStatusNote">可直接編輯微調，系統會即時重新計算字數與品質檢查</span>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -1370,6 +1414,10 @@
                   <button class="btn btn-xs btn-danger" id="copyExcludeBtn" type="button">📋 複製 Exclude</button>
                 </div>
                 <textarea id="sunoExcludeOutput" class="mono-textarea" rows="2" placeholder="未設定負向排除詞"></textarea>
+                <div class="zh-trans-box zh-exclude" id="sunoExcludeZhBox" style="margin-top:6px;">
+                  <span class="zh-trans-label">🇹🇼 排除項目中文翻譯</span>
+                  <div id="sunoExcludeZh"></div>
+                </div>
               </div>
             </div>
           </article>
@@ -1392,6 +1440,10 @@
                     <button class="btn btn-xs btn-suno" id="copyTrackABtn" type="button">📋 複製 A</button>
                   </label>
                   <textarea id="trackAOutput" class="mono-textarea" rows="5"></textarea>
+                  <div class="zh-trans-box" style="margin-top:5px;">
+                    <span class="zh-trans-label">🇹🇼 Track A 中文翻譯</span>
+                    <div id="trackAZh"></div>
+                  </div>
                 </div>
                 <div class="field">
                   <label class="field-label">
@@ -1399,6 +1451,10 @@
                     <button class="btn btn-xs btn-suno" id="copyTrackBBtn" type="button">📋 複製 B</button>
                   </label>
                   <textarea id="trackBOutput" class="mono-textarea" rows="5"></textarea>
+                  <div class="zh-trans-box" style="margin-top:5px;">
+                    <span class="zh-trans-label">🇹🇼 Track B 中文翻譯</span>
+                    <div id="trackBZh"></div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1420,6 +1476,10 @@
             <div class="output-body">
               <div class="small muted">依照 Lyria 架構編排：<span class="mono">[Genre &amp; Era] → [Mood] → [Instrumentation] → [Tempo &amp; Rhythm] → [Vocal &amp; Language] → [Subject &amp; Arc]</span></div>
               <textarea id="flowPromptOutput" class="mono-textarea" rows="6" aria-label="Google Flow Music 提示詞"></textarea>
+              <div class="zh-trans-box zh-flow" id="flowPromptZhBox">
+                <span class="zh-trans-label">🇹🇼 中文翻譯對照（僅供閱讀，複製鈕會複製上方純英文）</span>
+                <div id="flowPromptZh"></div>
+              </div>
               <div class="output-foot">
                 <span>可直接貼入 <span class="mono">flowmusic.google</span> 主提示詞欄，並可搭配 5–20 秒參考音檔鎖定旋律</span>
                 <button class="btn btn-flow btn-sm" id="copyFlowPromptBtn" type="button">📋 複製 Flow 提示詞</button>
@@ -1773,7 +1833,8 @@
         { id: 'ex_slow', label: '拖拍抒情慢歌', en: 'slow ballad, sluggish tempo' },
         { id: 'ex_fade', label: '冗長淡出尾奏', en: 'long fade out, rambling outro' },
         { id: 'ex_female', label: '排除女聲', en: 'female vocals' },
-        { id: 'ex_male', label: '排除男聲', en: 'male vocals' }
+        { id: 'ex_male', label: '排除男聲', en: 'male vocals' },
+        { id: 'ex_beijing', label: '排除捲舌／兒化音腔', en: 'northern Beijing accent, heavy erhua retroflex pronunciation, northern mainland dialect' }
       ];
 
       /* Real Bilingual Chinese -> English Acoustic Semantic Parser */
@@ -2158,7 +2219,15 @@
         { word: '鮮血', sing: '鮮寫', note: '易誤讀為「雪」', char: '血' },
         { word: '作為', sing: '作圍', note: '易誤讀為「位」', char: '為' },
         { word: '為了', sing: '位了', note: '易誤讀為「圍」', char: '為' },
-        { word: '難道', sing: '南道', note: '易誤讀為「爛」', char: '難' }
+        { word: '難道', sing: '南道', note: '易誤讀為「爛」', char: '難' },
+        { word: '垃圾', sing: '樂色', note: '台灣讀「樂色」，AI 常唱「拉機」', char: '垃' },
+        { word: '友誼', sing: '友移', note: '台灣讀二聲「移」，AI 常唱四聲', char: '誼' },
+        { word: '企業', sing: '氣業', note: '台灣讀四聲「氣」，AI 常唱三聲', char: '企' },
+        { word: '品質', sing: '品職', note: '台灣讀二聲「職」，AI 常唱四聲', char: '質' },
+        { word: '研究', sing: '研舊', note: '台灣讀四聲「舊」，AI 常唱一聲', char: '究' },
+        { word: '期待', sing: '齊待', note: '台灣讀二聲「齊」，AI 常唱一聲', char: '期' },
+        { word: '暴露', sing: '鋪路', note: '台灣讀「鋪路」，AI 常唱「報漏」', char: '暴' },
+        { word: '法國', sing: '發國', note: '台灣讀四聲「發」，AI 常唱三聲', char: '法' }
       ];
 
       const DEFAULT_STRUCTURE = ['Intro', 'Verse 1', 'Pre-Chorus', 'Chorus', 'Verse 2', 'Bridge', 'Chorus', 'Outro'];
@@ -2176,11 +2245,13 @@
         sunoVariant: 'balanced', // balanced | cinematic | compact
         flowVariant: 'narrative', // narrative | timeline
         selectedInstruments: new Set(),
-        selectedExcludes: new Set(['ex_autotune', 'ex_mumble']),
+        selectedExcludes: new Set(['ex_autotune', 'ex_mumble', 'ex_beijing']),
         structure: [...DEFAULT_STRUCTURE],
         tapTimes: [],
         lastSunoVariants: { balanced: '', cinematic: '', compact: '' },
+        lastSunoVariantsZh: { balanced: '', cinematic: '', compact: '' },
         lastFlowVariants: { narrative: '', timeline: '' },
+        lastFlowVariantsZh: { narrative: '', timeline: '' },
         lastTitle: '',
         lastRawLyrics: '',
         history: []
@@ -2214,6 +2285,7 @@
         endingSelect: $('endingSelect'),
         vocalRoleSelect: $('vocalRoleSelect'),
         vocalTimbreSelect: $('vocalTimbreSelect'),
+        taiwanAccentCheck: $('taiwanAccentCheck'),
         clearDictionCheck: $('clearDictionCheck'),
         splitTrackCheck: $('splitTrackCheck'),
         instrumentChips: $('instrumentChips'),
@@ -2230,16 +2302,21 @@
         sunoMeterFill: $('sunoMeterFill'),
         sunoSuggestedTitle: $('sunoSuggestedTitle'),
         sunoStyleOutput: $('sunoStyleOutput'),
+        sunoStyleZh: $('sunoStyleZh'),
         sunoStatusNote: $('sunoStatusNote'),
         trimSunoBtn: $('trimSunoBtn'),
         sunoExcludeOutput: $('sunoExcludeOutput'),
+        sunoExcludeZh: $('sunoExcludeZh'),
         splitTrackCard: $('splitTrackCard'),
         splitBpmTag: $('splitBpmTag'),
         trackAOutput: $('trackAOutput'),
+        trackAZh: $('trackAZh'),
         trackBOutput: $('trackBOutput'),
+        trackBZh: $('trackBZh'),
         flowOutputCard: $('flowOutputCard'),
         flowCharBadge: $('flowCharBadge'),
         flowPromptOutput: $('flowPromptOutput'),
+        flowPromptZh: $('flowPromptZh'),
         flowEditCmds: $('flowEditCmds'),
         // Panels
         mainWorkspace: $('mainWorkspace'),
@@ -2507,15 +2584,18 @@
         return acc;
       }
 
-      function getLanguageEnName(code) {
+      function getLanguageEnName(code, forceTaiwan = false) {
+        if (forceTaiwan && (code === 'zh-TW' || code === 'zh-CN')) {
+          return 'authentic Taiwanese Mandarin (native Taipei Mandopop accent, soft natural Taiwanese pronunciation, gentle unforced Taiwanese intonation)';
+        }
         const map = {
-          'zh-TW': 'Mandarin Chinese with natural Taiwanese diction',
+          'zh-TW': 'authentic Taiwanese Mandarin (native Taipei Mandopop accent, soft natural Taiwanese pronunciation)',
           'zh-CN': 'Mandarin Chinese',
           en: 'English',
           ja: 'Japanese',
           ko: 'Korean'
         };
-        return map[code] || 'Mandarin Chinese';
+        return map[code] || 'authentic Taiwanese Mandarin';
       }
 
       function generateTitle(lang, themeId, customTheme) {
@@ -2545,6 +2625,7 @@
         const key = dom.keySelect.value;
         const bpm = parsed.detectedBpm || parseInt(dom.bpmSlider.value, 10);
         const lockBpm = dom.lockBpmCheck.checked;
+        const taiwanAccent = dom.taiwanAccentCheck.checked;
         const clearDiction = dom.clearDictionCheck.checked;
         const splitTrack = dom.splitTrackCheck.checked;
 
@@ -2553,10 +2634,15 @@
         const instList = dedupeInstruments([...userInst, ...parsed.inst]);
         const finalInstruments = instList.length ? instList : genre.instruments;
 
-        // Excludes
+        // Excludes (auto-append northern accent exclusion when Taiwan accent lock is ON for Chinese)
+        const isChinese = lang === 'zh-TW' || lang === 'zh-CN';
+        const autoTwExclude = (taiwanAccent && isChinese && vocalRole.id !== 'instrumental')
+          ? 'northern Beijing accent, heavy erhua retroflex pronunciation'
+          : '';
         const exParts = [
           ...[...state.selectedExcludes].map((id) => pickObj(EXCLUDE_CATALOG, id).en),
           ...parsed.exclude,
+          autoTwExclude,
           dom.customExcludeInput.value.trim()
         ].filter(Boolean).join(', ');
         const cleanExclude = cleanExcludeString(exParts);
@@ -2565,16 +2651,154 @@
           prefText, parsed, genre, fusion, era, mood, theme,
           customTheme: dom.customThemeInput.value.trim(),
           melody, harmony, rhythm, ending, vocalRole, vocalTimbre,
-          lang, key, bpm, lockBpm, clearDiction, splitTrack,
+          lang, key, bpm, lockBpm, taiwanAccent, clearDiction, splitTrack,
           finalInstruments, cleanExclude
         };
+      }
+
+      /* English -> Traditional Chinese Translation Dictionary for live & edited prompts */
+      const EN_TO_ZH_TERMS = [
+        ['warm expressive grand piano', '溫暖富表現力的平台鋼琴'],
+        ['solo warm grand piano', '溫潤獨奏平台鋼琴'],
+        ['warm resonant grand piano', '溫潤共鳴平台鋼琴'],
+        ['warm grand piano', '溫潤平台鋼琴'],
+        ['soft felt piano arpeggios', '柔音氈鋼琴琶音'],
+        ['intimate soft felt piano', '親密柔音氈鋼琴'],
+        ['vintage Rhodes electric piano', '復古 Rhodes 電鋼琴'],
+        ['lush Rhodes chords', '華麗 Rhodes 和弦'],
+        ['fingerpicked steel-string acoustic guitar', '指彈鋼弦木吉他'],
+        ['fingerpicked acoustic guitar', '指彈民謠木吉他'],
+        ['overdriven electric guitar', '破音電吉他'],
+        ['expressive electric guitar', '富表現力電吉他'],
+        ['clean electric guitar', '清脆電吉他'],
+        ['funky slap bassline', '放克 Slap 貝斯線'],
+        ['booming 808 sub-bass', '震撼 808 超低音'],
+        ['punchy 808 sub-bass', '強勁 808 重低音'],
+        ['shimmering 80s analog synths', '閃耀 80 年代類比合成器'],
+        ['lush 80s analog synthesizers', '豐厚 80 年代類比合成器'],
+        ['shimmering analog synthesizers', '閃耀類比合成器'],
+        ['driving analog arpeggiator', '推進感類比琶音合成器'],
+        ['expressive string section', '深情弦樂團'],
+        ['sweeping orchestral strings', '磅礴管弦樂弦樂'],
+        ['sweeping symphonic strings', '史詩交響弦樂'],
+        ['lush sweeping strings', '豐厚流動弦樂'],
+        ['gentle cello sustain', '柔和延音大提琴'],
+        ['deep emotive solo cello', '深沉動人獨奏大提琴'],
+        ['emotive warm cello', '溫潤深情大提琴'],
+        ['velvety tenor saxophone', '絲絨次中音薩克斯風'],
+        ['velvety midnight saxophone', '絲絨午夜薩克斯風'],
+        ['warm brass stabs', '溫暖銅管切音'],
+        ['bold punchy brass section', '厚實有力銅管組'],
+        ['dark brass hits', '暗黑銅管重擊'],
+        ['authentic resonant Chinese guqin', '道地共鳴中國古琴'],
+        ['expressive guqin pluck', '韻味古琴撥弦'],
+        ['resonant Chinese guqin', '共鳴古琴'],
+        ['delicate Chinese guzheng pluck', '細膩古箏撥弦'],
+        ['soulful Chinese erhu', '深情二胡'],
+        ['expressive Chinese erhu', '富表現力二胡'],
+        ['melancholic erhu lead', '憂鬱二胡主奏'],
+        ['airy Chinese bamboo flute', '空靈中國竹笛／洞簫'],
+        ['soaring dizi bamboo flute', '悠揚竹笛'],
+        ['airy bamboo flute', '空靈竹笛'],
+        ['bold traditional suona horn', '高亢傳統嗩吶'],
+        ['crisp baroque harpsichord', '清脆巴洛克大鍵琴'],
+        ['dramatic gothic pipe organ', '戲劇感哥德管風琴'],
+        ['dramatic pipe organ', '戲劇管風琴'],
+        ['classic vinyl DJ turntable scratches', '經典黑膠 DJ 刷碟'],
+        ['classic vinyl DJ scratches', '經典黑膠 DJ 刷碟'],
+        ['vinyl DJ scratches', '黑膠 DJ 刷碟'],
+        ['taiko war drums', '震撼太鼓戰鼓'],
+        ['gated reverb 80s drums', '80 年代門限混響鼓組'],
+        ['punchy boom-bap drum break', '扎實 Boom-Bap 鼓組'],
+        ['tight disco-funk drums', '緊湊迪斯可放克鼓組'],
+        ['crisp acoustic drums', '清脆真鼓'],
+        ['heavy autotune', '重度電音修音'],
+        ['robotic pitch correction', '機器人式音準修正'],
+        ['mumble rap', '含糊嘟囔饒舌'],
+        ['slurred vocals', '含糊不清人聲'],
+        ['gospel backing chorus', '福音和聲團'],
+        ['choir', '大合唱／聖歌隊'],
+        ['group vocals', '團體合唱'],
+        ['second vocalist', '多餘第二人聲'],
+        ['second rapper', '第二名饒舌手'],
+        ['featuring', '客串合音'],
+        ['crowd chanting', '群眾呼喊'],
+        ['duet', '雙人對唱'],
+        ['excessive melisma', '過度轉音炫技'],
+        ['vocal runs', '頻繁花腔轉音'],
+        ['EDM drop', '電音炸點'],
+        ['electronic club beats', '夜店電子舞曲節拍'],
+        ['club techno', '夜店科技舞曲'],
+        ['harsh dubstep', '刺耳迴響貝斯'],
+        ['EDM', '電音舞曲'],
+        ['heavy metal distortion', '重金屬失真破音'],
+        ['screaming', '嘶吼唱腔'],
+        ['slow ballad', '慢速抒情歌'],
+        ['sluggish tempo', '拖沓拍速'],
+        ['long fade out', '冗長淡出'],
+        ['rambling outro', '拖泥帶水尾奏'],
+        ['fade out', '淡出結尾'],
+        ['female vocals', '女聲'],
+        ['male vocals', '男聲'],
+        ['northern Beijing accent', '北方京片子捲舌腔'],
+        ['heavy erhua retroflex pronunciation', '重度兒化音與捲舌發音'],
+        ['northern mainland dialect', '大陸北方口音'],
+        ['rap', '饒舌'],
+        ['hip-hop vocals', '嘻哈說唱'],
+        ['rain-soaked nocturnal atmosphere', '雨夜氛圍'],
+        ['cozy acoustic cafe ambience', '溫馨木質咖啡廳氛圍'],
+        ['late-night intimate neon atmosphere', '深夜霓虹親密感'],
+        ['breezy coastal ocean-air warmth', '微風海岸氣息'],
+        ['vivid urban street-lights energy', '鮮明都市街燈能量'],
+        ['misty tranquil mountain serenity', '山嵐靜謐感'],
+        ['sunlit nostalgic youthful warmth', '陽光懷舊青春感'],
+        ['widescreen cinematic film-score scale', '寬銀幕電影配樂格局'],
+        ['nostalgic analog vintage tape warmth', '懷舊類比磁帶暖色'],
+        ['subtle warm vinyl crackle', '細緻黑膠底噪暖音'],
+        ['intimate breathy close-mic delivery', '近距氣音耳語唱法'],
+        ['raspy smoky emotional timbre', '沙啞菸嗓情感音色'],
+        ['explosive soaring belted chorus climax', '副歌高音爆發高潮'],
+        ['stripped-back no-drums breakdown', '抽掉鼓組的精簡斷層段'],
+        ['razor-sharp rapid-fire rhythmic rap flow', '銳利快嘴節奏說唱'],
+        ['purely instrumental, no vocals', '純音樂無人聲']
+      ];
+
+      function translateTokenListToZh(text) {
+        if (!text || !text.trim()) return '（目前為空）';
+        return text
+          .split(/,\s*/)
+          .map((seg) => {
+            const trimmed = seg.trim();
+            if (!trimmed) return '';
+            let hit = EN_TO_ZH_TERMS.find(([en]) => en.toLowerCase() === trimmed.toLowerCase());
+            if (hit) return hit[1];
+            // Partial replacement for compound phrases
+            let out = trimmed;
+            EN_TO_ZH_TERMS.forEach(([en, zh]) => {
+              const rx = new RegExp(en.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'ig');
+              if (rx.test(out)) out = out.replace(rx, zh);
+            });
+            return out;
+          })
+          .filter(Boolean)
+          .join('、');
+      }
+
+      function getLangZhLabel(code) {
+        const map = { 'zh-TW': '繁體中文（台灣咬字）', 'zh-CN': '簡體中文（普通話）', en: '英文', ja: '日文', ko: '韓文' };
+        return map[code] || '繁體中文';
       }
 
       function buildSunoPrompts(cfg) {
         const isInst = cfg.vocalRole.id === 'instrumental' || cfg.parsed.vocal.includes('purely instrumental, no vocals');
         const bpmStr = cfg.lockBpm ? `EXACTLY ${cfg.bpm} BPM` : `around ${cfg.bpm} BPM`;
+        const bpmZh = cfg.lockBpm ? `精準鎖定 ${cfg.bpm} BPM` : `約 ${cfg.bpm} BPM`;
         const keyStr = cfg.key !== '自動調性' ? cfg.key : '';
-        const langEn = getLanguageEnName(cfg.lang);
+        const keyZh = cfg.key !== '自動調性' ? `、${cfg.key} 調性` : '';
+        const langEn = getLanguageEnName(cfg.lang, cfg.taiwanAccent);
+        const langZh = (cfg.taiwanAccent && (cfg.lang === 'zh-TW' || cfg.lang === 'zh-CN'))
+          ? '道地台灣人自然中文發音（台北華語腔、無捲舌兒化音）'
+          : getLangZhLabel(cfg.lang);
 
         const vocalPart = isInst
           ? 'purely instrumental, no vocals, no singing'
@@ -2588,6 +2812,13 @@
         const moodPart = uniqueJoin([cfg.mood.en, ...cfg.parsed.mood]);
         const instPart = uniqueJoin(cfg.finalInstruments.slice(0, 5));
         const dynPart = uniqueJoin([cfg.ending.en, ...cfg.parsed.dyn]);
+
+        const instZh = translateTokenListToZh(instPart);
+        const moodZh = [cfg.mood.label.split(' (')[0], ...cfg.parsed.mood.map((m) => translateTokenListToZh(m))].join('、');
+        const fusionZh = cfg.fusion.id !== 'none' ? `，${cfg.fusion.label}` : '';
+        const vocalZh = isInst
+          ? '純音樂無人聲'
+          : `${cfg.vocalRole.label.split(' (')[0]}（${cfg.vocalTimbre.label}），以${langZh}演唱${cfg.clearDiction ? '、吐字清晰分明' : ''}`;
 
         // Variant A: Balanced v4.5/v5 Studio Precision (~350-550 chars)
         const balanced = smartTrim(uniqueJoin([
@@ -2605,6 +2836,8 @@
           cfg.era.en
         ]), 980);
 
+        const balancedZh = `【精準製作版】曲風為「${cfg.genre.label.split(' (')[0]}」${fusionZh}，整體氛圍呈現「${moodZh}」。核心配器包含：${instZh}。拍速${bpmZh}${keyZh}，搭配「${cfg.rhythm.label}」律動、「${cfg.melody.label}」旋律線與「${cfg.harmony.label}」和聲。人聲設定：${vocalZh}。結構收尾採「${cfg.ending.label}」，錄音質感為「${cfg.era.label}」。`;
+
         // Variant B: Atmospheric / Cinematic Production (Richer spatial descriptors)
         const cinematic = smartTrim(uniqueJoin([
           `expansive ${cfg.genre.en}`,
@@ -2619,15 +2852,20 @@
           cfg.era.en
         ]), 980);
 
+        const cinematicZh = `【空間氛圍強化版】以更具電影空間感的「${cfg.genre.label.split(' (')[0]}」為基底${fusionZh}，強調「${moodZh}」與沉浸式敘事深度。配器為：${instZh}（${bpmZh}${keyZh}，${cfg.rhythm.label}）。人聲採${vocalZh}；特別加強寬廣立體聲場、豐厚空間殘響與有機動態對比，並以「${cfg.ending.label}」與「${cfg.era.label}」完成混音。`;
+
         // Variant C: Compact <= 200 chars (Legacy v3.5/v4 / anti-overload)
+        const twShort = (cfg.taiwanAccent && (cfg.lang === 'zh-TW' || cfg.lang === 'zh-CN')) ? 'Taiwanese Mandarin vocals' : '';
         const compact = smartTrim(uniqueJoin([
           cfg.genre.en,
           cfg.mood.en.split(',')[0],
           cfg.finalInstruments.slice(0, 3).join(', '),
           `${cfg.bpm} BPM`,
-          isInst ? 'instrumental, no vocals' : `${cfg.vocalRole.en.replace(/^ONE\s+/i, '')}, ${cfg.vocalTimbre.en.split(',')[0]}`,
+          isInst ? 'instrumental, no vocals' : uniqueJoin([`${cfg.vocalRole.en.replace(/^ONE\s+/i, '')}`, twShort, cfg.vocalTimbre.en.split(',')[0]]),
           'clean studio mix'
         ]), 200);
+
+        const compactZh = `【200 字精簡版】${cfg.genre.label.split(' (')[0]}、${cfg.mood.label.split(' (')[0]}、主要樂器（${translateTokenListToZh(cfg.finalInstruments.slice(0, 3).join(', '))}）、${cfg.bpm} BPM、${isInst ? '純音樂無人聲' : `${cfg.vocalRole.label.split(' (')[0]}（${cfg.vocalTimbre.label}${twShort ? ' · 台灣中文發音' : ''}）`}、乾淨錄音室混音。`;
 
         // Split Track A & B (Same BPM, opposite vocal contrast, hard-stop A -> scratch-entry B)
         const trackA = smartTrim(uniqueJoin([
@@ -2642,6 +2880,8 @@
           cfg.era.en
         ]), 980);
 
+        const trackAZh = `由單一歌手獨唱的連貫「${cfg.genre.label.split(' (')[0]}」${fusionZh}，精準鎖定 ${cfg.bpm} BPM${keyZh}，配器為${instZh}。聲線設定為「低沉沙啞且氣場沉穩的男中音」，${langZh}咬字俐落分明。4 小節純樂器前奏、節拍緊鎖，最後在重拍瞬間硬停（無尾奏），方便無縫接續 Track B。`;
+
         const trackB = smartTrim(uniqueJoin([
           `ONE CONTINUOUS SONG by ONE solo vocalist, ${cfg.genre.en}`,
           cfg.fusion.en,
@@ -2654,24 +2894,42 @@
           cfg.era.en
         ]), 980);
 
-        return { balanced, cinematic, compact, trackA, trackB };
+        const trackBZh = `由另一位單一歌手獨唱的連貫「${cfg.genre.label.split(' (')[0]}」${fusionZh}，同樣精準鎖定 ${cfg.bpm} BPM${keyZh}，配器為${instZh}。聲線拉開對比為「明亮銳利、高能量的高音／靈活聲線」，${langZh}咬字有力。4 小節黑膠 DJ 刷碟前奏進場，尾段 8 句逐層堆疊、殺句前空一拍後爆發，最後延伸 4 小節收尾。`;
+
+        return { balanced, balancedZh, cinematic, cinematicZh, compact, compactZh, trackA, trackAZh, trackB, trackBZh };
       }
 
       function buildFlowMusicPrompts(cfg) {
         const isInst = cfg.vocalRole.id === 'instrumental' || cfg.parsed.vocal.includes('purely instrumental, no vocals');
-        const langEn = getLanguageEnName(cfg.lang);
+        const langEn = getLanguageEnName(cfg.lang, cfg.taiwanAccent);
+        const langZh = (cfg.taiwanAccent && (cfg.lang === 'zh-TW' || cfg.lang === 'zh-CN'))
+          ? '道地台灣人自然中文發音（台北華語腔、無捲舌兒化音）'
+          : getLangZhLabel(cfg.lang);
         const keyPhrase = cfg.key !== '自動調性' ? ` in ${cfg.key}` : '';
+        const keyZh = cfg.key !== '自動調性' ? `（${cfg.key} 調性）` : '';
         const instSentence = cfg.finalInstruments.slice(0, 5).join(', ');
+        const instZh = translateTokenListToZh(instSentence);
+        const leadInstZh = translateTokenListToZh(cfg.finalInstruments[0] || 'warm grand piano');
+        const secondInstZh = translateTokenListToZh(cfg.finalInstruments[1] || 'expressive string section');
         const subject = cfg.theme.id === 'custom' && cfg.customTheme
           ? `about "${cfg.customTheme}"`
           : `about ${cfg.theme.en || 'a vivid midnight memory'}`;
+        const subjectZh = cfg.theme.id === 'custom' && cfg.customTheme
+          ? `主題為「${cfg.customTheme}」`
+          : `主題圍繞「${cfg.theme.label.split(' (')[0]}」`;
         const moodWords = uniqueJoin([cfg.mood.en, ...cfg.parsed.mood]);
+        const moodZh = [cfg.mood.label.split(' (')[0], ...cfg.parsed.mood.map((m) => translateTokenListToZh(m))].join('、');
 
         const vocalSentence = isInst
           ? 'This is a purely instrumental composition with no vocals or singing.'
           : `Lead vocals feature ${cfg.vocalRole.en.replace(/^ONE\s+/i, 'a ')} with a ${cfg.vocalTimbre.en}, singing in ${langEn}${cfg.clearDiction ? ' with crisp, natural articulation' : ''}, ${subject}.`;
 
+        const vocalZh = isInst
+          ? '本曲為純音樂演奏，不含任何歌聲或人聲。'
+          : `主唱由「${cfg.vocalRole.label.split(' (')[0]}」擔綱，呈現「${cfg.vocalTimbre.label}」唱腔，以${langZh}自然清晰演唱，${subjectZh}。`;
+
         const fusionClause = cfg.fusion.en ? `, ${cfg.fusion.en}` : '';
+        const fusionZh = cfg.fusion.id !== 'none' ? `（${cfg.fusion.label}）` : '';
 
         // Variant A: 6-Layer Lyria Natural Narrative Prompt
         const narrative = [
@@ -2681,6 +2939,14 @@
           vocalSentence,
           `Production style: ${cfg.era.en}. ${cfg.ending.flowArc}`
         ].join(' ');
+
+        const narrativeZh = [
+          `創作一首「${cfg.genre.label.split(' (')[0]}」風格樂曲${fusionZh}，整體散發「${moodZh}」氛圍。`,
+          `編曲配器以「${instZh}」為核心，結合「${cfg.melody.label}」旋律走向與「${cfg.harmony.label}」和聲進行。`,
+          `拍速維持在${cfg.lockBpm ? '精準 ' : '約 '}${cfg.bpm} BPM${keyZh}，呈現「${cfg.rhythm.label}」律動。`,
+          vocalZh,
+          `製作質感採「${cfg.era.label}」，段落起承轉合採「${cfg.ending.label}」。`
+        ].join('\n');
 
         // Variant B: Timeline-Directed Lyria Prompt (0:00 -> Climax -> Outro)
         const timeline = [
@@ -2692,18 +2958,47 @@
           `1:55–End (Outro): ${cfg.ending.flowArc}`
         ].join('\n');
 
-        // Conversational Follow-up Edit Commands for Flow Music UI
+        const timelineZh = [
+          `風格總覽：${cfg.genre.label.split(' (')[0]}${fusionZh}；${moodZh}；${cfg.bpm} BPM${keyZh}；${cfg.era.label}。`,
+          `0:00–0:15（前奏）：以「${leadInstZh}」乾淨揭開序幕，建立律動與空間感。`,
+          `0:15–0:50（主歌）：${isInst ? '由主奏旋律帶出主題動機，搭配克制的節奏襯底。' : `${cfg.vocalRole.label.split(' (')[0]}以${langZh}（${cfg.vocalTimbre.label}）進場演唱，由${leadInstZh}與${secondInstZh}伴奏。`}`,
+          `0:50–1:25（副歌）：全編制配器（${instZh}）全面展開，拉抬情緒與記憶點。`,
+          `1:25–1:55（橋段與高潮）：短暫收掉鼓組製造反差張力，接著層層疊加推向全曲最高潮。`,
+          `1:55–結尾（尾奏）：依照「${cfg.ending.label}」俐落收束。`
+        ].join('\n');
+
+        // Conversational Follow-up Edit Commands for Flow Music UI (with Chinese translations)
         const editCmds = [
-          `Inpaint the bridge to feature an expressive solo on ${cfg.finalInstruments[0] || 'grand piano'} while keeping the ${cfg.bpm} BPM groove locked.`,
+          {
+            en: `Inpaint the bridge to feature an expressive solo on ${cfg.finalInstruments[0] || 'grand piano'} while keeping the ${cfg.bpm} BPM groove locked.`,
+            zh: `局部重繪橋段：加入一段富有表現力的「${leadInstZh}」獨奏，同時鎖死 ${cfg.bpm} BPM 律動不跑拍。`
+          },
           isInst
-            ? `Boost the stereo width and add warm ${cfg.finalInstruments[1] || 'string'} layers during the final chorus at 1:30.`
-            : `Make the lead vocal in the chorus slightly brighter and clearer in the mix, while keeping the ${langEn} diction natural.`,
+            ? {
+                en: `Boost the stereo width and add warm ${cfg.finalInstruments[1] || 'string'} layers during the final chorus at 1:30.`,
+                zh: `在 1:30 最後副歌處拉寬立體聲場，並疊加溫暖的「${secondInstZh}」層次。`
+              }
+            : (cfg.taiwanAccent && (cfg.lang === 'zh-TW' || cfg.lang === 'zh-CN'))
+              ? {
+                  en: `Refine the lead vocal pronunciation to sound like a native Taiwanese Mandopop singer with soft, natural Taipei diction and zero heavy retroflex consonants, keeping the chorus vocal clear and upfront.`,
+                  zh: `微調人聲發音：更貼近道地台灣華語歌手的自然台北口音與柔和咬字、去除過重捲舌音，並讓副歌人聲更清晰靠前。`
+                }
+              : {
+                  en: `Make the lead vocal in the chorus slightly brighter and clearer in the mix, while keeping the ${langEn} diction natural.`,
+                  zh: `讓副歌主唱在混音中更明亮靠前一點，同時維持自然清晰的${langZh}咬字。`
+                },
           cfg.ending.id === 'hard_stop'
-            ? `Tighten the ending so the track stops cleanly on the final downbeat with no trailing fade-out.`
-            : `Extend the intro by 4 bars with gentle ambient texture before the main beat enters.`
+            ? {
+                en: `Tighten the ending so the track stops cleanly on the final downbeat with no trailing fade-out.`,
+                zh: `收緊結尾：讓樂曲在最後一個重拍乾淨硬停，不要拖出淡出尾奏。`
+              }
+            : {
+                en: `Extend the intro by 4 bars with gentle ambient texture before the main beat enters.`,
+                zh: `將前奏往前延伸 4 小節，在主節奏進來前先鋪陳柔和氛圍質感。`
+              }
         ];
 
-        return { narrative, timeline, editCmds };
+        return { narrative, narrativeZh, timeline, timelineZh, editCmds };
       }
 
       /* ============================================================
@@ -2952,25 +3247,32 @@
         const flow = buildFlowMusicPrompts(cfg);
 
         state.lastSunoVariants = { balanced: suno.balanced, cinematic: suno.cinematic, compact: suno.compact };
+        state.lastSunoVariantsZh = { balanced: suno.balancedZh, cinematic: suno.cinematicZh, compact: suno.compactZh };
         state.lastFlowVariants = { narrative: flow.narrative, timeline: flow.timeline };
+        state.lastFlowVariantsZh = { narrative: flow.narrativeZh, timeline: flow.timelineZh };
 
         dom.sunoSuggestedTitle.textContent = title;
         dom.sunoStyleOutput.value = state.lastSunoVariants[state.sunoVariant];
+        dom.sunoStyleZh.textContent = state.lastSunoVariantsZh[state.sunoVariant];
         dom.sunoExcludeOutput.value = cfg.cleanExclude;
+        dom.sunoExcludeZh.textContent = cfg.cleanExclude ? `排除：${translateTokenListToZh(cfg.cleanExclude)}` : '未設定負向排除項目';
 
         // Split tracks
         dom.splitBpmTag.textContent = `LOCKED ${cfg.bpm} BPM`;
         dom.trackAOutput.value = suno.trackA;
+        dom.trackAZh.textContent = suno.trackAZh;
         dom.trackBOutput.value = suno.trackB;
+        dom.trackBZh.textContent = suno.trackBZh;
 
         // Flow Music
         dom.flowPromptOutput.value = state.lastFlowVariants[state.flowVariant];
+        dom.flowPromptZh.textContent = state.lastFlowVariantsZh[state.flowVariant];
         dom.flowEditCmds.innerHTML = '';
         flow.editCmds.forEach((cmd) => {
           const row = document.createElement('div');
           row.className = 'edit-cmd-item';
-          row.innerHTML = `<span>${escapeHtml(cmd)}</span><button class="btn btn-xs btn-flow" type="button">複製</button>`;
-          row.querySelector('button').addEventListener('click', () => copyText(cmd, '已複製 Flow 微調指令'));
+          row.innerHTML = `<div><div>${escapeHtml(cmd.en)}</div><span class="edit-cmd-zh">🇹🇼 ${escapeHtml(cmd.zh)}</span></div><button class="btn btn-xs btn-flow" type="button" style="flex-shrink:0;">複製英文</button>`;
+          row.querySelector('button').addEventListener('click', () => copyText(cmd.en, '已複製 Flow 英文微調指令'));
           dom.flowEditCmds.appendChild(row);
         });
 
@@ -3026,6 +3328,7 @@
           ending: dom.endingSelect.value,
           vocalRole: dom.vocalRoleSelect.value,
           vocalTimbre: dom.vocalTimbreSelect.value,
+          taiwanAccent: dom.taiwanAccentCheck.checked,
           clearDiction: dom.clearDictionCheck.checked,
           splitTrack: dom.splitTrackCheck.checked,
           instruments: [...state.selectedInstruments],
@@ -3055,6 +3358,7 @@
         dom.endingSelect.value = s.ending || 'standard';
         dom.vocalRoleSelect.value = s.vocalRole || 'female_solo';
         dom.vocalTimbreSelect.value = s.vocalTimbre || 'breathy';
+        dom.taiwanAccentCheck.checked = s.taiwanAccent !== false;
         dom.clearDictionCheck.checked = s.clearDiction !== false;
         dom.splitTrackCheck.checked = Boolean(s.splitTrack);
         state.selectedInstruments = new Set(s.instruments || []);
@@ -3119,11 +3423,13 @@
           '```text',
           dom.sunoStyleOutput.value,
           '```',
+          `> **中文翻譯**：${dom.sunoStyleZh.textContent}`,
           '',
           '## 2. Suno Exclude Styles（負向排除詞）',
           '```text',
           dom.sunoExcludeOutput.value || '(none)',
           '```',
+          `> **中文翻譯**：${dom.sunoExcludeZh.textContent}`,
           ...(cfg.splitTrack ? [
             '',
             '## 2B. 雙人拆軌防串音（同 BPM 獨立出歌）',
@@ -3131,16 +3437,19 @@
             '```text',
             dom.trackAOutput.value,
             '```',
+            `> **中文翻譯**：${dom.trackAZh.textContent}`,
             '### Track B',
             '```text',
             dom.trackBOutput.value,
-            '```'
+            '```',
+            `> **中文翻譯**：${dom.trackBZh.textContent}`
           ] : []),
           '',
           '## 3. Google Flow Music (Lyria 4) 提示詞',
           '```text',
           dom.flowPromptOutput.value,
           '```',
+          `> **中文翻譯**：\n${dom.flowPromptZh.textContent}`,
           '',
           '## 4. 結構化歌詞（Show 字幕版）',
           '```text',
@@ -3185,7 +3494,7 @@ User Chinese brief: "${cfg.prefText || '無額外描述'}"
 Genre: ${cfg.genre.en} ${cfg.fusion.en}
 Mood: ${cfg.mood.en}
 BPM: ${cfg.bpm}, Key: ${cfg.key}
-Vocals: ${cfg.vocalRole.en}, ${cfg.vocalTimbre.en}, Language: ${cfg.lang}
+Vocals: ${cfg.vocalRole.en}, ${cfg.vocalTimbre.en}, Language: ${cfg.lang}${cfg.taiwanAccent ? ' (MUST enforce authentic native Taiwanese Mandarin / Taipei Mandopop pronunciation with NO Beijing erhua retroflex accent)' : ''}
 Theme: ${cfg.theme.id === 'custom' ? cfg.customTheme : cfg.theme.label}
 Structure: ${state.structure.join(', ')}
 
@@ -3193,8 +3502,11 @@ Return ONLY valid JSON with these exact keys (no markdown fences):
 {
   "title": "creative song title in ${cfg.lang}",
   "suno_style": "high-precision English Suno v4.5/v5 style prompt (400-650 chars, NO artist names, NO filler words like best/masterpiece)",
+  "suno_style_zh": "accurate Traditional Chinese translation of suno_style",
   "suno_exclude": "comma-separated negative tags WITHOUT the word 'no' or 'exclude'",
+  "suno_exclude_zh": "accurate Traditional Chinese translation of suno_exclude",
   "flow_music_prompt": "natural English 6-layer Google Flow Music (Lyria 4) narrative prompt",
+  "flow_music_prompt_zh": "accurate Traditional Chinese translation of flow_music_prompt",
   "lyrics": "original, emotionally vivid lyrics strictly in ${cfg.lang} (NO mixed scripts) using the requested structure metatags"
 }`;
 
@@ -3220,13 +3532,22 @@ Return ONLY valid JSON with these exact keys (no markdown fences):
           if (parsed.suno_style) {
             state.lastSunoVariants.balanced = parsed.suno_style;
             dom.sunoStyleOutput.value = parsed.suno_style;
+            if (parsed.suno_style_zh) {
+              state.lastSunoVariantsZh.balanced = parsed.suno_style_zh;
+              dom.sunoStyleZh.textContent = parsed.suno_style_zh;
+            }
           }
           if (parsed.suno_exclude) {
             dom.sunoExcludeOutput.value = cleanExcludeString(parsed.suno_exclude);
+            dom.sunoExcludeZh.textContent = parsed.suno_exclude_zh || `排除：${translateTokenListToZh(dom.sunoExcludeOutput.value)}`;
           }
           if (parsed.flow_music_prompt) {
             state.lastFlowVariants.narrative = parsed.flow_music_prompt;
             dom.flowPromptOutput.value = parsed.flow_music_prompt;
+            if (parsed.flow_music_prompt_zh) {
+              state.lastFlowVariantsZh.narrative = parsed.flow_music_prompt_zh;
+              dom.flowPromptZh.textContent = parsed.flow_music_prompt_zh;
+            }
           }
           if (parsed.lyrics) {
             dom.lyricsOutput.value = parsed.lyrics;
@@ -4100,10 +4421,11 @@ Return ONLY valid JSON with these exact keys (no markdown fences):
         dom.endingSelect.value = 'standard';
         dom.vocalRoleSelect.value = 'female_solo';
         dom.vocalTimbreSelect.value = 'breathy';
+        dom.taiwanAccentCheck.checked = true;
         dom.clearDictionCheck.checked = true;
         dom.splitTrackCheck.checked = false;
         state.selectedInstruments.clear();
-        state.selectedExcludes = new Set(['ex_autotune', 'ex_mumble']);
+        state.selectedExcludes = new Set(['ex_autotune', 'ex_mumble', 'ex_beijing']);
         dom.customExcludeInput.value = '';
         state.structure = [...DEFAULT_STRUCTURE];
         dom.activePresetBadge.textContent = '自訂模式';
@@ -4128,6 +4450,7 @@ Return ONLY valid JSON with these exact keys (no markdown fences):
             if (state.engine === 'suno' && state.sunoVariant === 'compact') state.sunoVariant = 'balanced';
             applyEngineVisibility();
             dom.sunoStyleOutput.value = state.lastSunoVariants[state.sunoVariant];
+            dom.sunoStyleZh.textContent = state.lastSunoVariantsZh[state.sunoVariant];
             updateSunoMeter();
           });
         });
@@ -4150,6 +4473,7 @@ Return ONLY valid JSON with these exact keys (no markdown fences):
             state.sunoVariant = btn.dataset.variant;
             syncVariantButtons();
             dom.sunoStyleOutput.value = state.lastSunoVariants[state.sunoVariant];
+            dom.sunoStyleZh.textContent = state.lastSunoVariantsZh[state.sunoVariant];
             updateSunoMeter();
           });
         });
@@ -4159,6 +4483,7 @@ Return ONLY valid JSON with these exact keys (no markdown fences):
             state.flowVariant = btn.dataset.flowVariant;
             syncVariantButtons();
             dom.flowPromptOutput.value = state.lastFlowVariants[state.flowVariant];
+            dom.flowPromptZh.textContent = state.lastFlowVariantsZh[state.flowVariant];
             updateFlowMeter();
           });
         });
@@ -4188,7 +4513,7 @@ Return ONLY valid JSON with these exact keys (no markdown fences):
           dom.fusionSelect, dom.eraSelect, dom.moodSelect, dom.customThemeInput,
           dom.lyricsLangSelect, dom.lockBpmCheck, dom.keySelect, dom.melodySelect,
           dom.harmonySelect, dom.rhythmSelect, dom.endingSelect, dom.vocalRoleSelect,
-          dom.vocalTimbreSelect, dom.clearDictionCheck, dom.splitTrackCheck, dom.customExcludeInput
+          dom.vocalTimbreSelect, dom.taiwanAccentCheck, dom.clearDictionCheck, dom.splitTrackCheck, dom.customExcludeInput
         ].forEach((el) => {
           el.addEventListener('change', () => generateAll(false));
           if (el.tagName === 'INPUT' && el.type === 'text') {
@@ -4240,8 +4565,16 @@ Return ONLY valid JSON with these exact keys (no markdown fences):
         $('resetBtn').addEventListener('click', fullReset);
         $('exportPackBtn').addEventListener('click', exportPromptPack);
 
-        // Live manual edits on outputs
-        dom.sunoStyleOutput.addEventListener('input', updateSunoMeter);
+        // Live manual edits on outputs (also syncs Chinese translation for Exclude!)
+        dom.sunoStyleOutput.addEventListener('input', () => {
+          updateSunoMeter();
+          dom.sunoStyleZh.textContent = `（手動微調即時詞彙翻譯）${translateTokenListToZh(dom.sunoStyleOutput.value)}`;
+        });
+        dom.sunoExcludeOutput.addEventListener('input', () => {
+          dom.sunoExcludeZh.textContent = dom.sunoExcludeOutput.value.trim()
+            ? `排除：${translateTokenListToZh(dom.sunoExcludeOutput.value)}`
+            : '未設定負向排除項目';
+        });
         dom.flowPromptOutput.addEventListener('input', updateFlowMeter);
         dom.lyricsOutput.addEventListener('input', updateLyricsMetricsAndPolyphones);
         dom.lyricsSyntaxSelect.addEventListener('change', generateLyrics);
