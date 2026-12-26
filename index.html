@@ -10,25 +10,88 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0f1116;
-      --surface: #161922;
-      --surface-2: #1c202c;
-      --inset: #10131a;
-      --border: rgba(255, 255, 255, 0.08);
-      --border-hover: rgba(255, 255, 255, 0.16);
-      --text: #f3f4f6;
-      --text-2: #a9b1c2;
-      --text-3: #6f788c;
-      --suno: #f59e0b;
-      --suno-bg: rgba(245, 158, 11, 0.12);
-      --flow: #2dd4bf;
-      --flow-bg: rgba(45, 212, 191, 0.12);
-      --danger: #f43f5e;
-      --ok: #34d399;
+      /* Bright Daylight Studio Theme (Default) */
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-2: #eef2f7;
+      --surface-hover: #e2e8f0;
+      --inset: #f8fafc;
+      --border: #e2e8f0;
+      --border-hover: #94a3b8;
+      --text: #0f172a;
+      --text-2: #334155;
+      --text-3: #64748b;
+      --suno: #d97706;
+      --suno-bg: #fef3c7;
+      --suno-text: #92400e;
+      --suno-border: #f59e0b;
+      --flow: #0d9488;
+      --flow-bg: #ccfbf1;
+      --flow-text: #115e59;
+      --flow-border: #14b8a6;
+      --danger: #e11d48;
+      --danger-bg: #ffe4e6;
+      --danger-text: #9f1239;
+      --ok: #059669;
+      --ok-bg: #d1fae5;
+      --ok-text: #065f46;
+      --diff-bg: #fef08a;
+      --diff-text: #9a3412;
+      --diff-line: #d97706;
+      --header-bg: rgba(255, 255, 255, 0.9);
+      --card-shadow: 0 4px 20px rgba(15, 23, 42, 0.055);
+      --btn-primary-bg: #0f172a;
+      --btn-primary-text: #ffffff;
+      --btn-accent-text: #ffffff;
+      --brand-grad: linear-gradient(90deg, #0f172a 0%, #b45309 58%, #0f766e 100%);
+      --sig-bg: linear-gradient(90deg, #fef3c7, #ccfbf1);
+      --sig-text: #78350f;
+      --toast-bg: #0f172a;
+      --toast-text: #ffffff;
       --radius: 14px;
       --radius-sm: 9px;
       --font: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
       --mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f1116;
+      --surface: #161922;
+      --surface-2: #1c202c;
+      --surface-hover: #252b3b;
+      --inset: #10131a;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-hover: rgba(255, 255, 255, 0.2);
+      --text: #f3f4f6;
+      --text-2: #a9b1c2;
+      --text-3: #7c8599;
+      --suno: #f59e0b;
+      --suno-bg: rgba(245, 158, 11, 0.14);
+      --suno-text: #fcd34d;
+      --suno-border: rgba(245, 158, 11, 0.45);
+      --flow: #2dd4bf;
+      --flow-bg: rgba(45, 212, 191, 0.14);
+      --flow-text: #5eead4;
+      --flow-border: rgba(45, 212, 191, 0.45);
+      --danger: #fb7185;
+      --danger-bg: rgba(244, 63, 94, 0.15);
+      --danger-text: #fda4af;
+      --ok: #34d399;
+      --ok-bg: rgba(52, 211, 153, 0.14);
+      --ok-text: #6ee7b7;
+      --diff-bg: rgba(245, 158, 11, 0.24);
+      --diff-text: #fde047;
+      --diff-line: #f59e0b;
+      --header-bg: rgba(15, 17, 22, 0.88);
+      --card-shadow: 0 8px 28px rgba(0, 0, 0, 0.32);
+      --btn-primary-bg: #f3f4f6;
+      --btn-primary-text: #0f1116;
+      --btn-accent-text: #0f1116;
+      --brand-grad: linear-gradient(90deg, #fffbeb 0%, #fde68a 55%, #99f6e4 100%);
+      --sig-bg: linear-gradient(90deg, rgba(245, 158, 11, 0.18), rgba(45, 212, 191, 0.18));
+      --sig-text: #fde68a;
+      --toast-bg: #1f2433;
+      --toast-text: #f3f4f6;
     }
 
     * { box-sizing: border-box; }
@@ -47,14 +110,14 @@
 
     ::-webkit-scrollbar { width: 7px; height: 7px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.14); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb { background: var(--border-hover); border-radius: 99px; }
 
     /* Minimal Single Header */
     .header {
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(15, 17, 22, 0.88);
+      background: var(--header-bg);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
     }
@@ -110,7 +173,7 @@
       font-size: 20px;
       font-weight: 800;
       letter-spacing: 0.04em;
-      background: linear-gradient(90deg, #fffbeb 0%, #fde68a 55%, #99f6e4 100%);
+      background: var(--brand-grad);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
@@ -123,9 +186,9 @@
       letter-spacing: 0.04em;
       padding: 2px 8px;
       border-radius: 999px;
-      background: linear-gradient(90deg, rgba(245, 158, 11, 0.16), rgba(45, 212, 191, 0.16));
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #fde68a;
+      background: var(--sig-bg);
+      border: 1px solid var(--border);
+      color: var(--sig-text);
     }
 
     .brand-sub {
@@ -187,38 +250,38 @@
       gap: 6px;
       transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
     }
-    .btn:hover { background: #252b3b; border-color: var(--border-hover); }
+    .btn:hover { background: var(--surface-hover); border-color: var(--border-hover); }
     .btn:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible {
       outline: 2px solid var(--flow);
       outline-offset: 2px;
     }
 
     .btn-ghost { background: transparent; border-color: transparent; color: var(--text-2); }
-    .btn-ghost:hover { background: rgba(255,255,255,0.06); color: var(--text); border-color: transparent; }
+    .btn-ghost:hover { background: var(--surface-2); color: var(--text); border-color: transparent; }
 
     .btn-sm { padding: 7px 13px; font-size: 13.5px; }
     .btn-xs { padding: 5px 10px; font-size: 13px; }
 
     .btn-primary {
-      background: var(--text);
-      color: #0f1116;
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
       border-color: transparent;
       font-weight: 700;
       font-size: 15.5px;
     }
-    .btn-primary:hover { background: #ffffff; opacity: 0.94; }
+    .btn-primary:hover { opacity: 0.9; background: var(--btn-primary-bg); }
 
-    .btn-suno { background: var(--suno); color: #0f1116; border-color: transparent; font-weight: 700; }
-    .btn-suno:hover { filter: brightness(1.08); background: var(--suno); }
+    .btn-suno { background: var(--suno); color: var(--btn-accent-text); border-color: transparent; font-weight: 700; }
+    .btn-suno:hover { filter: brightness(1.06); background: var(--suno); }
 
-    .btn-flow { background: var(--flow); color: #0f1116; border-color: transparent; font-weight: 700; }
-    .btn-flow:hover { filter: brightness(1.08); background: var(--flow); }
+    .btn-flow { background: var(--flow); color: var(--btn-accent-text); border-color: transparent; font-weight: 700; }
+    .btn-flow:hover { filter: brightness(1.06); background: var(--flow); }
 
     .btn-play-inline {
       appearance: none;
       border: none;
-      background: rgba(45, 212, 191, 0.14);
-      color: var(--flow);
+      background: var(--flow-bg);
+      color: var(--flow-text);
       padding: 3px 10px;
       border-radius: 99px;
       font-size: 12.5px;
@@ -227,9 +290,9 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      transition: background 0.14s ease;
+      transition: filter 0.14s ease;
     }
-    .btn-play-inline:hover { background: rgba(45, 212, 191, 0.24); }
+    .btn-play-inline:hover { filter: brightness(0.94); }
 
     /* Layout Shell */
     .main {
@@ -268,8 +331,9 @@
     .preset-pill:hover { color: var(--text); border-color: var(--border-hover); }
     .preset-pill.active {
       background: var(--suno-bg);
-      border-color: rgba(245, 158, 11, 0.45);
-      color: #fcd34d;
+      border-color: var(--suno-border);
+      color: var(--suno-text);
+      font-weight: 700;
     }
 
     /* Clean 2-Column Studio Grid */
@@ -292,6 +356,7 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 22px;
+      box-shadow: var(--card-shadow);
     }
 
     .card-header {
@@ -438,14 +503,15 @@
       padding: 3px 9px;
       border-radius: 6px;
       background: var(--flow-bg);
-      color: #99f6e4;
+      color: var(--flow-text);
+      font-weight: 600;
     }
 
     /* Progressive Disclosure Drawer (<details>) */
     details.drawer {
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      background: rgba(255, 255, 255, 0.015);
+      background: var(--inset);
       overflow: hidden;
     }
 
@@ -490,7 +556,7 @@
       background: var(--inset);
       overflow: hidden;
     }
-    .inst-chip.selected { border-color: rgba(45, 212, 191, 0.5); background: var(--flow-bg); }
+    .inst-chip.selected { border-color: var(--flow-border); background: var(--flow-bg); }
     .inst-chip button {
       border: none;
       background: transparent;
@@ -499,18 +565,18 @@
       padding: 6px 10px;
       cursor: pointer;
     }
-    .inst-chip.selected button:first-child { color: #5eead4; font-weight: 600; }
+    .inst-chip.selected button:first-child { color: var(--flow-text); font-weight: 700; }
     .inst-chip .inst-play {
       border-left: 1px solid var(--border);
       padding: 6px 9px;
       font-size: 11.5px;
       color: var(--text-3);
     }
-    .inst-chip .inst-play:hover { color: var(--suno); background: rgba(245,158,11,0.14); }
+    .inst-chip .inst-play:hover { color: var(--suno-text); background: var(--suno-bg); }
 
     .ex-chip {
       border: 1px solid var(--border);
-      background: var(--inset);
+      background: var(--surface);
       color: var(--text-2);
       border-radius: 7px;
       padding: 6px 11px;
@@ -518,9 +584,9 @@
       cursor: pointer;
     }
     .ex-chip.selected {
-      background: rgba(244, 63, 94, 0.14);
-      border-color: rgba(244, 63, 94, 0.45);
-      color: #fda4af;
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      color: var(--danger-text);
       font-weight: 600;
     }
 
@@ -557,19 +623,19 @@
     .platform-btn[data-platform="suno"].active,
     .platform-btn[data-ai-plat="suno"].active {
       background: var(--suno-bg);
-      border-color: rgba(245, 158, 11, 0.45);
-      color: #fcd34d;
+      border-color: var(--suno-border);
+      color: var(--suno-text);
     }
     .platform-btn[data-platform="flow"].active,
     .platform-btn[data-ai-plat="flow"].active {
       background: var(--flow-bg);
-      border-color: rgba(45, 212, 191, 0.45);
-      color: #5eead4;
+      border-color: var(--flow-border);
+      color: var(--flow-text);
     }
 
     /* Clean Chinese Translation Box */
     .zh-box {
-      background: rgba(255, 255, 255, 0.03);
+      background: var(--inset);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       padding: 14px 16px;
@@ -619,9 +685,9 @@
 
     /* Warning Banner (ONLY shown when actual issue exists!) */
     .warn-banner {
-      background: rgba(245, 158, 11, 0.1);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      color: #fde68a;
+      background: var(--suno-bg);
+      border: 1px solid var(--suno-border);
+      color: var(--suno-text);
       border-radius: var(--radius-sm);
       padding: 12px 14px;
       font-size: 14px;
@@ -630,7 +696,7 @@
 
     /* Follow-up Flow Edit Row */
     .cmd-item {
-      background: var(--inset);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       padding: 12px 14px;
@@ -639,7 +705,7 @@
       justify-content: space-between;
       gap: 10px;
     }
-    .cmd-en { font-family: var(--mono); font-size: 13.5px; color: #ccfbf1; }
+    .cmd-en { font-family: var(--mono); font-size: 13.5px; color: var(--flow-text); font-weight: 600; }
     .cmd-zh { font-size: 14px; color: var(--text-2); margin-top: 5px; }
 
     .api-link {
@@ -693,8 +759,8 @@
     }
 
     .ai-insight-card {
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.08), rgba(45, 212, 191, 0.08));
-      border: 1px solid rgba(45, 212, 191, 0.3);
+      background: linear-gradient(135deg, var(--suno-bg), var(--flow-bg));
+      border: 1px solid var(--flow-border);
       border-radius: var(--radius-sm);
       padding: 14px 16px;
       font-size: 14.5px;
@@ -709,12 +775,12 @@
     }
     .ai-badge {
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
       padding: 3px 10px;
       border-radius: 99px;
-      background: var(--inset);
-      border: 1px solid var(--border-hover);
-      color: #fde68a;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--suno-text);
     }
 
     .yt-preview-card {
@@ -722,7 +788,7 @@
       align-items: center;
       gap: 12px;
       background: var(--inset);
-      border: 1px solid rgba(245, 158, 11, 0.35);
+      border: 1px solid var(--suno-border);
       border-radius: var(--radius-sm);
       padding: 10px;
       margin-top: 8px;
@@ -733,7 +799,7 @@
       object-fit: cover;
       border-radius: 6px;
       flex-shrink: 0;
-      background: #090b10;
+      background: #0f172a;
     }
     .yt-preview-info {
       min-width: 0;
@@ -748,7 +814,7 @@
       padding: 2px 8px;
       border-radius: 99px;
       background: var(--flow-bg);
-      color: #5eead4;
+      color: var(--flow-text);
       margin-bottom: 4px;
     }
 
@@ -810,9 +876,9 @@
     }
 
     .sing-diff {
-      background: rgba(245, 158, 11, 0.22);
-      color: #fde047;
-      border-bottom: 2px solid #f59e0b;
+      background: var(--diff-bg);
+      color: var(--diff-text);
+      border-bottom: 2px solid var(--diff-line);
       border-radius: 4px;
       padding: 1px 4px;
       font-weight: 700;
@@ -827,9 +893,9 @@
       font-weight: 700;
       padding: 2px 9px;
       border-radius: 99px;
-      background: rgba(52, 211, 153, 0.14);
-      color: #6ee7b7;
-      border: 1px solid rgba(52, 211, 153, 0.35);
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border: 1px solid var(--ok);
     }
 
     /* Guide & History */
@@ -880,14 +946,14 @@
       pointer-events: none;
     }
     .toast {
-      background: #1f2433;
-      color: var(--text);
+      background: var(--toast-bg);
+      color: var(--toast-text);
       border: 1px solid var(--border-hover);
       padding: 9px 14px;
       border-radius: 9px;
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 600;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.22);
     }
 
     .hidden { display: none !important; }
@@ -954,6 +1020,7 @@
       </nav>
 
       <div class="header-tools">
+        <button class="btn btn-ghost btn-sm" id="themeToggleBtn" type="button" title="切換明亮／深色主題">🌙 深色</button>
         <button class="btn btn-ghost btn-sm" id="randomFillBtn" type="button">🎲 隨機</button>
         <button class="btn btn-ghost btn-sm" id="openHistoryBtn" type="button">🕘 紀錄 (<span id="historyCountBadge">0</span>)</button>
         <button class="btn btn-ghost btn-sm" id="resetBtn" type="button">↺ 重設</button>
@@ -1201,8 +1268,9 @@
           <textarea id="sunoStyleOutput" class="mono-box" rows="6" aria-label="Suno 英文風格提示詞"></textarea>
 
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
               <button class="btn btn-suno" id="copySunoStyleBtn" type="button">📋 複製英文 Style 貼到 Suno</button>
+              <a class="btn btn-sm" href="https://suno.com/create" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">前往 Suno ↗</a>
               <button class="btn btn-sm hidden" id="trimSunoBtn" type="button">✂️ 精簡至上限內</button>
             </div>
             <button class="btn btn-ghost btn-sm" id="exportPackBtn" type="button">📦 匯出完整包</button>
@@ -1267,7 +1335,10 @@
           <textarea id="flowPromptOutput" class="mono-box" rows="6" aria-label="Flow Music 英文提示詞"></textarea>
 
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-flow" id="copyFlowPromptBtn" type="button">📋 複製英文貼到 Flow Music</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <button class="btn btn-flow" id="copyFlowPromptBtn" type="button">📋 複製英文貼到 Flow Music</button>
+              <a class="btn btn-sm" href="https://flowmusic.google" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">前往 Flow Music ↗</a>
+            </div>
             <button class="btn btn-ghost btn-sm" id="exportPackBtn2" type="button">📦 匯出完整包</button>
           </div>
 
@@ -1509,7 +1580,7 @@
           <!-- AI Analysis Summary -->
           <div class="ai-insight-card">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
-              <strong style="font-size:16px;color:#fffbeb;" id="aiResTitle">建議歌名</strong>
+              <strong style="font-size:16px;color:var(--text);" id="aiResTitle">建議歌名</strong>
               <button class="btn btn-xs" id="aiPreviewGenreBtn" type="button">▶ 試聽 AI 推薦曲風</button>
             </div>
             <div id="aiResAnalysis" style="color:var(--text-2);"></div>
@@ -2175,6 +2246,7 @@
          ============================================================ */
       const STORAGE_HISTORY = 'sf_prompt_studio_history_v1';
       const STORAGE_KEY = 'sf_prompt_studio_gemini_key';
+      const STORAGE_THEME = 'sf_prompt_studio_theme_v1';
 
       const state = {
         tab: 'style',
@@ -2710,7 +2782,7 @@
       function updateLyricsMetricsAndPolyphones() {
         const text = dom.lyricsOutput.value;
         dom.lyricsCharMeter.textContent = `${text.length}/3000`;
-        dom.lyricsCharMeter.style.color = text.length > 3000 ? '#fb7185' : 'var(--text-3)';
+        dom.lyricsCharMeter.style.color = text.length > 3000 ? 'var(--danger)' : 'var(--text-3)';
 
         const isZh = dom.lyricsLangSelect.value === 'zh-TW' || dom.lyricsLangSelect.value === 'zh-CN';
         dom.polyphoneCard.classList.toggle('hidden', !isZh);
@@ -2770,7 +2842,7 @@
         const len = dom.sunoStyleOutput.value.length;
         const cap = state.sunoVariant === 'compact' ? 200 : 1000;
         dom.sunoCharBadge.textContent = `${len} / ${cap} 字`;
-        dom.sunoCharBadge.style.color = len > cap ? '#fb7185' : 'var(--text-3)';
+        dom.sunoCharBadge.style.color = len > cap ? 'var(--danger)' : 'var(--text-3)';
         dom.trimSunoBtn.classList.toggle('hidden', len <= cap);
         runLinter(getActiveConfig(), dom.sunoStyleOutput.value);
       }
@@ -3914,6 +3986,24 @@ Return ONLY JSON: {"title":"","suno_style":"","suno_style_zh":"","suno_exclude":
         $('copyAiExcludeBtn').addEventListener('click', () => copyText(cleanExcludeString(state.aiLastResult?.suno_exclude || ''), '已複製英文 Exclude Styles'));
         $('copyAiFlowBtn').addEventListener('click', () => copyText($('aiResFlowEn').value, '已複製英文 Flow Music 提示詞'));
         $('copyAiLyricsBtn').addEventListener('click', () => copyText($('aiResLyrics').value, '已複製 AI 原創歌詞'));
+
+        // Theme switcher (Bright Daylight default; optional Dark toggle)
+        const applyTheme = (mode) => {
+          const isDark = mode === 'dark';
+          document.documentElement.toggleAttribute('data-theme', isDark);
+          if (isDark) document.documentElement.setAttribute('data-theme', 'dark');
+          else document.documentElement.removeAttribute('data-theme');
+          $('themeToggleBtn').textContent = isDark ? '☀️ 明亮' : '🌙 深色';
+          try { localStorage.setItem(STORAGE_THEME, isDark ? 'dark' : 'light'); } catch (_) {}
+        };
+        try {
+          const savedTheme = localStorage.getItem(STORAGE_THEME);
+          applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
+        } catch (_) { applyTheme('light'); }
+        $('themeToggleBtn').addEventListener('click', () => {
+          const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          applyTheme(next);
+        });
 
         // Audio
         $('playFullPreviewBtn').addEventListener('click', () => audioEngine.playFullGenrePreview());
