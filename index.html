@@ -11,12 +11,16 @@
   <style>
     :root {
       /* Bright Daylight Studio Theme (Default) */
+      color-scheme: light;
       --bg: #f4f6f9;
       --surface: #ffffff;
-      --surface-2: #eef2f7;
-      --surface-hover: #e2e8f0;
+      --surface-2: #e8edf5;
+      --surface-hover: #dce3ee;
       --inset: #f8fafc;
-      --border: #e2e8f0;
+      --tab-track: #e6ecf4;
+      --tab-active-bg: #ffffff;
+      --tab-active-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+      --border: #dde4ee;
       --border-hover: #94a3b8;
       --text: #0f172a;
       --text-2: #334155;
@@ -38,16 +42,16 @@
       --diff-bg: #fef08a;
       --diff-text: #9a3412;
       --diff-line: #d97706;
-      --header-bg: rgba(255, 255, 255, 0.9);
+      --header-bg: rgba(255, 255, 255, 0.94);
       --card-shadow: 0 4px 20px rgba(15, 23, 42, 0.055);
-      --btn-primary-bg: #0f172a;
+      --btn-primary-bg: linear-gradient(135deg, #f59e0b 0%, #0d9488 100%);
       --btn-primary-text: #ffffff;
       --btn-accent-text: #ffffff;
       --brand-grad: linear-gradient(90deg, #0f172a 0%, #b45309 58%, #0f766e 100%);
       --sig-bg: linear-gradient(90deg, #fef3c7, #ccfbf1);
       --sig-text: #78350f;
-      --toast-bg: #0f172a;
-      --toast-text: #ffffff;
+      --toast-bg: #ffffff;
+      --toast-text: #0f172a;
       --radius: 14px;
       --radius-sm: 9px;
       --font: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -55,11 +59,15 @@
     }
 
     [data-theme="dark"] {
+      color-scheme: dark;
       --bg: #0f1116;
       --surface: #161922;
       --surface-2: #1c202c;
       --surface-hover: #252b3b;
       --inset: #10131a;
+      --tab-track: #10131a;
+      --tab-active-bg: #222838;
+      --tab-active-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
       --border: rgba(255, 255, 255, 0.09);
       --border-hover: rgba(255, 255, 255, 0.2);
       --text: #f3f4f6;
@@ -82,9 +90,9 @@
       --diff-bg: rgba(245, 158, 11, 0.24);
       --diff-text: #fde047;
       --diff-line: #f59e0b;
-      --header-bg: rgba(15, 17, 22, 0.88);
+      --header-bg: rgba(15, 17, 22, 0.9);
       --card-shadow: 0 8px 28px rgba(0, 0, 0, 0.32);
-      --btn-primary-bg: #f3f4f6;
+      --btn-primary-bg: linear-gradient(135deg, #f59e0b 0%, #14b8a6 100%);
       --btn-primary-text: #0f1116;
       --btn-accent-text: #0f1116;
       --brand-grad: linear-gradient(90deg, #fffbeb 0%, #fde68a 55%, #99f6e4 100%);
@@ -201,9 +209,9 @@
     .nav-tabs {
       display: inline-flex;
       gap: 4px;
-      background: var(--inset);
+      background: var(--tab-track);
       padding: 4px;
-      border-radius: 10px;
+      border-radius: 11px;
       border: 1px solid var(--border);
     }
 
@@ -216,14 +224,16 @@
       font-size: 15px;
       font-weight: 600;
       padding: 8px 16px;
-      border-radius: 7px;
+      border-radius: 8px;
       cursor: pointer;
       transition: all 0.15s ease;
     }
     .nav-tab:hover { color: var(--text); }
     .nav-tab.active {
-      background: var(--surface-2);
-      color: var(--text);
+      background: var(--tab-active-bg);
+      color: var(--flow-text);
+      box-shadow: var(--tab-active-shadow);
+      font-weight: 700;
     }
 
     .header-tools {
@@ -595,7 +605,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-      background: var(--inset);
+      background: var(--tab-track);
       padding: 5px;
       border-radius: 11px;
       border: 1px solid var(--border);
@@ -666,7 +676,7 @@
     .seg-mini {
       display: inline-flex;
       gap: 4px;
-      background: var(--inset);
+      background: var(--tab-track);
       padding: 3px;
       border-radius: 8px;
       border: 1px solid var(--border);
@@ -674,14 +684,18 @@
     .seg-mini button {
       border: none;
       background: transparent;
-      color: var(--text-3);
+      color: var(--text-2);
       font-size: 13.5px;
       font-weight: 600;
       padding: 5px 11px;
       border-radius: 6px;
       cursor: pointer;
     }
-    .seg-mini button.active { background: var(--surface-2); color: var(--text); }
+    .seg-mini button.active {
+      background: var(--tab-active-bg);
+      color: var(--text);
+      box-shadow: var(--tab-active-shadow);
+    }
 
     /* Warning Banner (ONLY shown when actual issue exists!) */
     .warn-banner {
@@ -949,11 +963,12 @@
       background: var(--toast-bg);
       color: var(--toast-text);
       border: 1px solid var(--border-hover);
-      padding: 9px 14px;
+      border-left: 4px solid var(--flow);
+      padding: 10px 15px;
       border-radius: 9px;
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 600;
-      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.22);
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
     }
 
     .hidden { display: none !important; }
