@@ -793,6 +793,45 @@
       font-size: 12px;
     }
 
+    /* Color-Highlighted Sing Lyrics Preview */
+    .sing-preview {
+      background: var(--inset);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      border-radius: var(--radius-sm);
+      padding: 13px 15px;
+      font-family: var(--mono);
+      font-size: 15px;
+      line-height: 1.85;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .sing-diff {
+      background: rgba(245, 158, 11, 0.22);
+      color: #fde047;
+      border-bottom: 2px solid #f59e0b;
+      border-radius: 4px;
+      padding: 1px 4px;
+      font-weight: 700;
+      cursor: help;
+    }
+
+    .sing-diff-count {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 99px;
+      background: rgba(52, 211, 153, 0.14);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+
     /* Guide & History */
     .guide-table {
       width: 100%;
@@ -1282,11 +1321,19 @@
             </div>
             <div class="chip-wrap" id="polyphoneList"></div>
             <div class="hidden" id="singTrackWrap">
-              <div class="field-label" style="margin-bottom:5px;">
-                <span style="color:var(--suno);">Sing 演唱專用版（貼給 Suno / Flow 唱，防唱錯音）</span>
-                <button class="btn btn-xs" id="copySingLyricsBtn" type="button">📋 複製 Sing 版</button>
+              <div class="field-label" style="margin-bottom:6px;flex-wrap:wrap;">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span style="color:var(--suno);">Sing 演唱專用版（貼給 Suno / Flow 唱，防唱錯音）</span>
+                  <span class="sing-diff-count" id="singDiffBadge">✅ 已標色替換 0 處</span>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn btn-xs btn-ghost" id="toggleSingEditBtn" type="button">✏️ 手動微調</button>
+                  <button class="btn btn-xs btn-suno" id="copySingLyricsBtn" type="button">📋 複製 Sing 版</button>
+                </div>
               </div>
-              <textarea id="singLyricsOutput" class="mono-box" rows="6"></textarea>
+              <div class="sing-preview" id="singLyricsPreview" aria-label="Sing 演唱專用版（彩色標示替換字）"></div>
+              <textarea id="singLyricsOutput" class="mono-box hidden" rows="6" style="margin-top:8px;" aria-label="Sing 演唱專用版純文字編輯"></textarea>
+              <div class="small muted" style="margin-top:5px;">💡 黃色亮底字即為已替換之同音字（滑鼠移上可看原字對照），按「複製 Sing 版」會自動複製純文字。</div>
             </div>
           </div>
 
@@ -2178,7 +2225,8 @@
         lyricsLangBadge: $('lyricsLangBadge'), lyricsSyntaxSelect: $('lyricsSyntaxSelect'),
         structureFlow: $('structureFlow'), addSectionChips: $('addSectionChips'),
         lyricsSongTitle: $('lyricsSongTitle'), lyricsCharMeter: $('lyricsCharMeter'), lyricsOutput: $('lyricsOutput'),
-        polyphoneCard: $('polyphoneCard'), polyphoneList: $('polyphoneList'), singTrackWrap: $('singTrackWrap'), singLyricsOutput: $('singLyricsOutput'),
+        polyphoneCard: $('polyphoneCard'), polyphoneList: $('polyphoneList'), singTrackWrap: $('singTrackWrap'),
+        singLyricsPreview: $('singLyricsPreview'), singDiffBadge: $('singDiffBadge'), singLyricsOutput: $('singLyricsOutput'),
         historyModal: $('historyModal'), historyCountBadge: $('historyCountBadge'), historyList: $('historyList'),
         geminiKeyInput: $('geminiKeyInput'), geminiModelSelect: $('geminiModelSelect'), toastStack: $('toastStack')
       };
@@ -2678,15 +2726,41 @@
       }
 
       function applyPolyphoneFix() {
-        let singText = dom.lyricsOutput.value;
-        let count = 0;
-        POLYPHONE_DICT.forEach((item) => {
-          if (singText.includes(item.word)) { singText = singText.split(item.word).join(item.sing); count++; }
-        });
-        if (!count) return showToast('目前沒有需替換的破音字');
-        dom.singLyricsOutput.value = singText;
+        const src = dom.lyricsOutput.value;
+        const sorted = [...POLYPHONE_DICT].sort((a, b) => b.word.length - a.word.length);
+        const matchedItems = sorted.filter((item) => src.includes(item.word));
+        if (!matchedItems.length) return showToast('目前沒有需替換的破音字');
+
+        const lookup = new Map(matchedItems.map((it) => [it.word, it]));
+        const pattern = new RegExp(matchedItems.map((it) => it.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
+
+        let plainOut = '';
+        let htmlOut = '';
+        let lastIdx = 0;
+        let hitCount = 0;
+
+        for (const m of src.matchAll(pattern)) {
+          const idx = m.index;
+          const word = m[0];
+          const item = lookup.get(word);
+          const before = src.slice(lastIdx, idx);
+          plainOut += before + item.sing;
+          htmlOut += escapeHtml(before) + `<mark class="sing-diff" title="原字：${escapeHtml(word)} → 替換為：${escapeHtml(item.sing)}（${escapeHtml(item.note)}）">${escapeHtml(item.sing)}</mark>`;
+          lastIdx = idx + word.length;
+          hitCount++;
+        }
+        const tail = src.slice(lastIdx);
+        plainOut += tail;
+        htmlOut += escapeHtml(tail);
+
+        dom.singLyricsOutput.value = plainOut;
+        dom.singLyricsPreview.innerHTML = htmlOut;
+        dom.singDiffBadge.textContent = `✅ 已標色替換 ${hitCount} 處（${matchedItems.length} 種詞）`;
+        dom.singLyricsPreview.classList.remove('hidden');
+        dom.singLyricsOutput.classList.add('hidden');
+        if ($('toggleSingEditBtn')) $('toggleSingEditBtn').textContent = '✏️ 手動微調';
         dom.singTrackWrap.classList.remove('hidden');
-        showToast(`已替換 ${count} 組易誤讀詞，產生 Sing 演唱版`);
+        showToast(`已標色替換 ${hitCount} 處易誤讀詞，產生 Sing 演唱版`);
       }
 
       /* ============================================================
@@ -3752,7 +3826,12 @@ Return ONLY JSON: {"title":"","suno_style":"","suno_style_zh":"","suno_exclude":
         $('copyFlowPromptBtn').addEventListener('click', () => copyText(dom.flowPromptOutput.value, '已複製英文 Flow Music 提示詞'));
         $('copyLyricsBtn').addEventListener('click', () => copyText(dom.lyricsOutput.value, '已複製結構化歌詞'));
         $('copyShowLyricsBtn').addEventListener('click', () => copyText(dom.lyricsOutput.value.replace(/^\[.*?\]\s*$/gm,'').replace(/^\(.*?\)\s*$/gm,'').replace(/\n{3,}/g,'\n\n').trim(), '已複製純淨字幕版歌詞'));
-        $('copySingLyricsBtn').addEventListener('click', () => copyText(dom.singLyricsOutput.value, '已複製 Sing 同音演唱版'));
+        $('copySingLyricsBtn').addEventListener('click', () => copyText(dom.singLyricsOutput.value, '已複製 Sing 同音演唱版（純文字）'));
+        $('toggleSingEditBtn').addEventListener('click', () => {
+          const editing = dom.singLyricsOutput.classList.toggle('hidden');
+          dom.singLyricsPreview.classList.toggle('hidden', !editing);
+          $('toggleSingEditBtn').textContent = editing ? '✏️ 手動微調' : '👁️ 回到彩色檢視';
+        });
 
         $('regenLyricsBtn').addEventListener('click', () => { generateLyrics(); showToast('已重新生成歌詞'); });
         $('resetStructureBtn').addEventListener('click', () => { state.structure = [...DEFAULT_STRUCTURE]; renderStructureFlow(); generateLyrics(); });
