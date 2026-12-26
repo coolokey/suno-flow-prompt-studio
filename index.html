@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>大貿險家｜音構工坊 · Suno × Flow Music 提示詞工具</title>
+  <title>大貿險家｜音構工坊 · Google Flow Music (Lyria 4) × Suno 提示詞工具</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23f59e0b'/%3E%3Cstop offset='52%25' stop-color='%23fbbf24'/%3E%3Cstop offset='100%25' stop-color='%232dd4bf'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='1.5' y='1.5' width='41' height='41' rx='11.5' fill='%2312151e' stroke='url(%23g)' stroke-width='2'/%3E%3Ccircle cx='22' cy='22' r='13.5' fill='none' stroke='%232dd4bf' stroke-width='1.4' stroke-opacity='0.55'/%3E%3Cpolygon points='22,7.5 26.2,19 22,22 17.8,19' fill='%23fbbf24'/%3E%3Cpolygon points='22,36.5 17.8,25 22,22 26.2,25' fill='%232dd4bf'/%3E%3Cpolygon points='36.5,22 25,25.5 22,22 25,18.5' fill='%232dd4bf' fill-opacity='0.75'/%3E%3Cpolygon points='7.5,22 19,18.5 22,22 19,25.5' fill='%23f59e0b' fill-opacity='0.75'/%3E%3Ccircle cx='22' cy='22' r='2.6' fill='%230f1116' stroke='%23fde68a' stroke-width='1.6'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1023,7 +1023,7 @@
             <span class="brand-name-main">大貿險家</span>
             <span class="brand-sig">音構工坊</span>
           </div>
-          <span class="brand-sub">Suno × Flow Music Studio</span>
+          <span class="brand-sub">Google Flow Music × Suno Studio</span>
         </div>
       </div>
 
@@ -1255,19 +1255,55 @@
         </div>
       </section>
 
-      <!-- RIGHT COLUMN (TAB 1): Single Focused Platform Output at a Time -->
+      <!-- RIGHT COLUMN (TAB 1): Single Focused Platform Output at a Time (Flow Music Default!) -->
       <section class="card" id="styleResultsPanel" aria-label="生成結果">
-        <!-- Clean 2-Platform Switcher -->
+        <!-- Clean 2-Platform Switcher (Flow Music First & Default!) -->
         <div class="platform-switch" role="tablist" aria-label="切換平台結果">
-          <button class="platform-btn active" data-platform="suno" type="button">🟠 Suno v4.5 / v5</button>
-          <button class="platform-btn" data-platform="flow" type="button">🟢 Flow Music (Lyria 4)</button>
+          <button class="platform-btn active" data-platform="flow" type="button">🟢 Google Flow Music (Lyria 4)</button>
+          <button class="platform-btn" data-platform="suno" type="button">🟠 Suno v4.5 / v5</button>
         </div>
 
         <!-- Linter Warning (HIDDEN when clean!) -->
         <div class="warn-banner hidden" id="linterBox"></div>
 
-        <!-- VIEW A: SUNO PANEL -->
-        <div id="sunoView" class="stack">
+        <!-- VIEW A: GOOGLE FLOW MUSIC (LYRIA 4) PANEL (DEFAULT!) -->
+        <div id="flowView" class="stack">
+          <div class="meta-bar">
+            <div>
+              建議歌名：<strong style="color:var(--text);" id="flowSuggestedTitle">—</strong>
+              <span class="mono small muted" style="margin-left:8px;" id="flowCharBadge">0 chars</span>
+            </div>
+            <div class="seg-mini" id="flowVariantTabs">
+              <button class="active" data-flow-variant="narrative" type="button">六層敘事（推薦）</button>
+              <button data-flow-variant="timeline" type="button">時間軸編排</button>
+            </div>
+          </div>
+
+          <textarea id="flowPromptOutput" class="mono-box" rows="6" aria-label="Flow Music 英文提示詞"></textarea>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <button class="btn btn-flow" id="copyFlowPromptBtn" type="button">📋 複製英文貼到 Flow Music</button>
+              <a class="btn btn-sm" href="https://flowmusic.google" target="_blank" rel="noopener noreferrer" style="text-decoration:none;border-color:var(--flow-border);color:var(--flow-text);background:var(--flow-bg);">🎵 前往 Flow Music ↗</a>
+            </div>
+            <button class="btn btn-ghost btn-sm" id="exportPackBtn2" type="button" title="將 Flow Music / Suno 提示詞、中文翻譯與歌詞打包下載為筆記檔">💾 下載筆記檔</button>
+          </div>
+
+          <!-- Clean Chinese Translation -->
+          <div class="zh-box">
+            <div class="zh-box-head">🇹🇼 中文翻譯對照（僅供檢視，複製鈕會複製上方純英文）</div>
+            <div id="flowPromptZh"></div>
+          </div>
+
+          <!-- Collapsible Follow-up Conversational Edits -->
+          <details class="drawer">
+            <summary>💬 Flow Music 生成後對話微調指令（3 句 · 生完免重做直接局部修改）</summary>
+            <div class="drawer-body" id="flowEditCmds" style="gap:8px;"></div>
+          </details>
+        </div>
+
+        <!-- VIEW B: SUNO PANEL -->
+        <div id="sunoView" class="stack hidden">
           <div class="meta-bar">
             <div>
               建議歌名：<strong style="color:var(--text);" id="sunoSuggestedTitle">—</strong>
@@ -1288,7 +1324,7 @@
               <a class="btn btn-sm" href="https://suno.com/create" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">前往 Suno ↗</a>
               <button class="btn btn-sm hidden" id="trimSunoBtn" type="button">✂️ 精簡至上限內</button>
             </div>
-            <button class="btn btn-ghost btn-sm" id="exportPackBtn" type="button">📦 匯出完整包</button>
+            <button class="btn btn-ghost btn-sm" id="exportPackBtn" type="button" title="將 Flow Music / Suno 提示詞、中文翻譯與歌詞打包下載為筆記檔">💾 下載筆記檔</button>
           </div>
 
           <!-- Clean Chinese Translation -->
@@ -1333,42 +1369,6 @@
             </div>
           </div>
         </div>
-
-        <!-- VIEW B: GOOGLE FLOW MUSIC (LYRIA 4) PANEL -->
-        <div id="flowView" class="stack hidden">
-          <div class="meta-bar">
-            <div>
-              目標平台：<strong style="color:var(--flow);">Google Flow Music (Lyria 4)</strong>
-              <span class="mono small muted" style="margin-left:8px;" id="flowCharBadge">0 chars</span>
-            </div>
-            <div class="seg-mini" id="flowVariantTabs">
-              <button class="active" data-flow-variant="narrative" type="button">六層敘事</button>
-              <button data-flow-variant="timeline" type="button">時間軸編排</button>
-            </div>
-          </div>
-
-          <textarea id="flowPromptOutput" class="mono-box" rows="6" aria-label="Flow Music 英文提示詞"></textarea>
-
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-              <button class="btn btn-flow" id="copyFlowPromptBtn" type="button">📋 複製英文貼到 Flow Music</button>
-              <a class="btn btn-sm" href="https://flowmusic.google" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">前往 Flow Music ↗</a>
-            </div>
-            <button class="btn btn-ghost btn-sm" id="exportPackBtn2" type="button">📦 匯出完整包</button>
-          </div>
-
-          <!-- Clean Chinese Translation -->
-          <div class="zh-box">
-            <div class="zh-box-head">🇹🇼 中文翻譯對照（僅供檢視，複製鈕會複製上方純英文）</div>
-            <div id="flowPromptZh"></div>
-          </div>
-
-          <!-- Collapsible Follow-up Conversational Edits -->
-          <details class="drawer">
-            <summary>💬 Flow Music 生成後對話微調指令（3 句 · 含中文翻譯）</summary>
-            <div class="drawer-body" id="flowEditCmds" style="gap:8px;"></div>
-          </details>
-        </div>
       </section>
 
       <!-- RIGHT COLUMN (TAB 2): Clean Lyrics & Polyphone Checker -->
@@ -1380,8 +1380,8 @@
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <select id="lyricsSyntaxSelect" style="width:auto;padding:6px 10px;font-size:12px;">
+              <option value="flow_cue">Flow Music 括號提示（推薦）</option>
               <option value="suno_pipe">Suno 管線標籤</option>
-              <option value="flow_cue">Flow 括號提示</option>
               <option value="clean">簡潔段落標籤</option>
             </select>
             <button class="btn btn-sm" id="regenLyricsBtn" type="button">✨ 重新生成</button>
@@ -1602,14 +1602,27 @@
             <div class="ai-badges" id="aiResBadges"></div>
           </div>
 
-          <!-- Output Platform Switch -->
+          <!-- Output Platform Switch (Flow Music Default!) -->
           <div class="platform-switch" style="margin-bottom:0;">
-            <button class="platform-btn active" data-ai-plat="suno" type="button">🟠 Suno 提示詞</button>
-            <button class="platform-btn" data-ai-plat="flow" type="button">🟢 Flow Music (Lyria 4)</button>
+            <button class="platform-btn active" data-ai-plat="flow" type="button">🟢 Google Flow Music (Lyria 4)</button>
+            <button class="platform-btn" data-ai-plat="suno" type="button">🟠 Suno 提示詞</button>
+          </div>
+
+          <!-- AI Flow View (Default!) -->
+          <div id="aiFlowOut" class="stack">
+            <textarea id="aiResFlowEn" class="mono-box" rows="5" aria-label="AI 產生的 Flow Music 英文提示詞"></textarea>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <button class="btn btn-flow btn-sm" id="copyAiFlowBtn" type="button">📋 複製英文貼到 Flow Music</button>
+              <a class="btn btn-sm" href="https://flowmusic.google" target="_blank" rel="noopener noreferrer" style="text-decoration:none;border-color:var(--flow-border);color:var(--flow-text);background:var(--flow-bg);">🎵 前往 Flow Music ↗</a>
+            </div>
+            <div class="zh-box">
+              <div class="zh-box-head">🇹🇼 Flow Music 提示詞中文翻譯</div>
+              <div id="aiResFlowZh"></div>
+            </div>
           </div>
 
           <!-- AI Suno View -->
-          <div id="aiSunoOut" class="stack">
+          <div id="aiSunoOut" class="stack hidden">
             <textarea id="aiResSunoEn" class="mono-box" rows="5" aria-label="AI 產生的 Suno 英文提示詞"></textarea>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button class="btn btn-suno btn-sm" id="copyAiSunoBtn" type="button">📋 複製英文貼到 Suno</button>
@@ -1620,18 +1633,6 @@
               <div id="aiResSunoZh"></div>
             </div>
             <div class="small muted" id="aiResExcludeLine"></div>
-          </div>
-
-          <!-- AI Flow View -->
-          <div id="aiFlowOut" class="stack hidden">
-            <textarea id="aiResFlowEn" class="mono-box" rows="5" aria-label="AI 產生的 Flow Music 英文提示詞"></textarea>
-            <div>
-              <button class="btn btn-flow btn-sm" id="copyAiFlowBtn" type="button">📋 複製英文貼到 Flow Music</button>
-            </div>
-            <div class="zh-box">
-              <div class="zh-box-head">🇹🇼 Flow Music 提示詞中文翻譯</div>
-              <div id="aiResFlowZh"></div>
-            </div>
           </div>
 
           <!-- AI Generated Lyrics preview + quick jump to Polyphone Checker -->
@@ -1652,37 +1653,38 @@
     <!-- TAB 3: Clean Guide -->
     <section class="card hidden" id="guidePanel" aria-label="雙平台使用秘訣">
       <div class="card-header">
-        <h2 class="card-title">Suno v4.5 / v5 vs. Google Flow Music (Lyria 4) 快速對照</h2>
+        <h2 class="card-title">Google Flow Music (Lyria 4) × Suno v4.5 / v5 實戰操作指南</h2>
+        <a class="btn btn-sm" href="https://flowmusic.google" target="_blank" rel="noopener noreferrer" style="text-decoration:none;border-color:var(--flow-border);color:var(--flow-text);background:var(--flow-bg);">🎵 開啟 Google Flow Music ↗</a>
       </div>
       <div style="overflow-x:auto;">
         <table class="guide-table">
           <thead>
             <tr>
               <th style="width:18%;">項目</th>
-              <th style="width:41%;color:var(--suno);">Suno（Custom 模式）</th>
-              <th style="width:41%;color:var(--flow);">Google Flow Music（Lyria 4）</th>
+              <th style="width:41%;color:var(--flow);">Google Flow Music（Lyria 4 · 主打推薦）</th>
+              <th style="width:41%;color:var(--suno);">Suno（v4.5 / v5 Custom 模式）</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td><strong>風格提示詞</strong></td>
+              <td>支援完整<strong>六層自然英文敘事</strong>與<strong>時間軸動態編排</strong>（<span class="mono">0:00–0:15...</span>），音樂結構最細膩自然。</td>
               <td>支援 1,000 字元逗號規格（重要曲風放最前），亦保留 200 字精簡版。</td>
-              <td>適合自然英文完整敘事句或時間軸（<span class="mono">0:00–0:15...</span>）描述。</td>
             </tr>
             <tr>
-              <td><strong>負向排除詞</strong></td>
-              <td>貼入 <strong>Exclude Styles</strong>，絕不寫 <span class="mono">no / don't</span>，直接列欲排除詞。</td>
-              <td>生成後直接用「對話微調指令」局部增減樂器或調整人聲發音。</td>
+              <td><strong>局部修改方式</strong></td>
+              <td>生完初版免重做！直接貼上本工具產出的 <strong>3 句對話微調指令</strong>（如橋段加獨奏、修正口音、收緊結尾）。</td>
+              <td>貼入 <strong>Exclude Styles</strong>（絕不寫 <span class="mono">no / don't</span>）排除不要的元素，或使用 Replace Section。</td>
             </tr>
             <tr>
               <td><strong>台灣中文發音</strong></td>
+              <td>預設要求自然台北華語口音與柔和咬字；若初版偏腔可貼上微調指令修正，並搭配 Sing 同音版歌詞。</td>
               <td>預設寫入台灣華語流行腔並排除北方捲舌兒化音；搭配 Sing 同音版防破音字唱歪。</td>
-              <td>預設要求自然台北華語口音與柔和咬字；若初版偏腔可貼上微調指令修正。</td>
             </tr>
             <tr>
-              <td><strong>雙人對唱／對決</strong></td>
+              <td><strong>雙人對唱／參考音檔</strong></td>
+              <td>可直接上傳 5–20 秒哼唱或節奏參考音檔鎖定旋律，或同 BPM 分段生成。</td>
               <td>展開「進階微調」勾選<strong>雙人拆軌模式</strong>，各自同 BPM 生兩首再接軌最不串音。</td>
-              <td>同 BPM 分段生成或用 5–20 秒參考音檔鎖定旋律與拍速。</td>
             </tr>
           </tbody>
         </table>
@@ -2265,7 +2267,7 @@
 
       const state = {
         tab: 'style',
-        platform: 'suno', // suno | flow
+        platform: 'flow', // flow (Default!) | suno
         sunoVariant: 'balanced', // balanced | cinematic | compact
         flowVariant: 'narrative', // narrative | timeline
         selectedInstruments: new Set(),
@@ -2282,7 +2284,7 @@
         aiImageMime: 'image/jpeg',
         aiVideoFile: null,
         aiLastResult: null,
-        aiOutPlatform: 'suno',
+        aiOutPlatform: 'flow',
         history: []
       };
 
@@ -2301,7 +2303,7 @@
         instrumentChips: $('instrumentChips'), excludeChips: $('excludeChips'), customExcludeInput: $('customExcludeInput'),
         generateBtn: $('generateBtn'), linterBox: $('linterBox'),
         sunoView: $('sunoView'), flowView: $('flowView'),
-        sunoSuggestedTitle: $('sunoSuggestedTitle'), sunoCharBadge: $('sunoCharBadge'),
+        sunoSuggestedTitle: $('sunoSuggestedTitle'), flowSuggestedTitle: $('flowSuggestedTitle'), sunoCharBadge: $('sunoCharBadge'),
         sunoStyleOutput: $('sunoStyleOutput'), sunoStyleZh: $('sunoStyleZh'), trimSunoBtn: $('trimSunoBtn'),
         sunoExcludeOutput: $('sunoExcludeOutput'), sunoExcludeZh: $('sunoExcludeZh'),
         splitTrackCard: $('splitTrackCard'), splitBpmTag: $('splitBpmTag'),
@@ -2894,6 +2896,7 @@
         state.lastFlowVariantsZh = { narrative: flow.narrativeZh, timeline: flow.timelineZh };
 
         dom.sunoSuggestedTitle.textContent = title;
+        if (dom.flowSuggestedTitle) dom.flowSuggestedTitle.textContent = title;
         dom.sunoStyleOutput.value = state.lastSunoVariants[state.sunoVariant];
         dom.sunoStyleZh.textContent = state.lastSunoVariantsZh[state.sunoVariant];
         dom.sunoExcludeOutput.value = cfg.cleanExclude;
@@ -3250,6 +3253,7 @@
 
         state.lastTitle = res.title || state.lastTitle;
         dom.sunoSuggestedTitle.textContent = state.lastTitle;
+        if (dom.flowSuggestedTitle) dom.flowSuggestedTitle.textContent = state.lastTitle;
         dom.lyricsSongTitle.textContent = state.lastTitle;
 
         if (res.suno_style) {

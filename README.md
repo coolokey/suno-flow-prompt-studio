@@ -1,8 +1,8 @@
-# 大貿險家｜音構工坊 · Suno v4.5/v5 × Flow Music (Lyria 4) 提示詞工具
+# 大貿險家｜音構工坊 · Google Flow Music (Lyria 4) × Suno 提示詞工具
 
-[![GitHub Pages](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-2dd4bf?style=flat-square)](https://coolokey.github.io/suno-flow-prompt-studio/)
+[![GitHub Pages](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-0d9488?style=flat-square)](https://coolokey.github.io/suno-flow-prompt-studio/)
 
-專為繁體中文音樂創作者與 AI MV 製片設計的**零後端、純前端單頁互動工作站**。一次產出適用於 **Suno（v4.5 / v5 與舊版 200 字精簡）** 與 **Google Flow Music（Lyria 4）** 的高精準英文音樂提示詞、負向排除詞、結構化多語歌詞，並內建 **Web Audio API 即時試聽引擎**。
+專為繁體中文音樂創作者與 AI MV 製片設計的**日間明亮風格、零後端純前端互動工作站**。預設主打 **Google Flow Music（Lyria 4）** 六層敘事／時間軸／對話微調提示詞（同時完整支援 **Suno v4.5 / v5**），全區附繁體中文翻譯、台灣人自然中文發音鎖定、破音字彩色校音，並內建 **Web Audio API 即時試聽引擎**與 **Gemini 圖文／YouTube 影片轉提示詞**。
 
 👉 **線上立即使用**：<https://coolokey.github.io/suno-flow-prompt-studio/>
 
