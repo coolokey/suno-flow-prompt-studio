@@ -554,12 +554,14 @@
       transition: all 0.15s ease;
     }
     .platform-btn:hover { color: var(--text); }
-    .platform-btn[data-platform="suno"].active {
+    .platform-btn[data-platform="suno"].active,
+    .platform-btn[data-ai-plat="suno"].active {
       background: var(--suno-bg);
       border-color: rgba(245, 158, 11, 0.45);
       color: #fcd34d;
     }
-    .platform-btn[data-platform="flow"].active {
+    .platform-btn[data-platform="flow"].active,
+    .platform-btn[data-ai-plat="flow"].active {
       background: var(--flow-bg);
       border-color: rgba(45, 212, 191, 0.45);
       color: #5eead4;
@@ -713,6 +715,41 @@
       background: var(--inset);
       border: 1px solid var(--border-hover);
       color: #fde68a;
+    }
+
+    .yt-preview-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--inset);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      margin-top: 8px;
+    }
+    .yt-preview-card img {
+      width: 112px;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 6px;
+      flex-shrink: 0;
+      background: #090b10;
+    }
+    .yt-preview-info {
+      min-width: 0;
+      flex: 1;
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+    .url-type-badge {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: var(--flow-bg);
+      color: #5eead4;
+      margin-bottom: 4px;
     }
 
     /* Lyrics Structure Pills */
@@ -872,7 +909,7 @@
 
       <nav class="nav-tabs" role="tablist" aria-label="主要功能">
         <button class="nav-tab active" data-tab="style" role="tab" aria-selected="true" type="button">風格提示詞</button>
-        <button class="nav-tab" data-tab="ai_analyze" role="tab" aria-selected="false" type="button">✨ 圖文轉提示詞</button>
+        <button class="nav-tab" data-tab="ai_analyze" role="tab" aria-selected="false" type="button">✨ 圖文／影片轉提示詞</button>
         <button class="nav-tab" data-tab="lyrics" role="tab" aria-selected="false" type="button">歌詞與校音</button>
         <button class="nav-tab" data-tab="guide" role="tab" aria-selected="false" type="button">使用秘訣</button>
       </nav>
@@ -1080,8 +1117,9 @@
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
                   <input type="password" id="geminiKeyInput" placeholder="貼上個人 Gemini API Key (AIzaSy...)" style="flex:1;min-width:200px;" autocomplete="off" />
                   <select id="geminiModelSelect" style="width:auto;">
-                    <option value="gemini-2.5-flash">2.5 Flash</option>
-                    <option value="gemini-2.5-pro">2.5 Pro</option>
+                    <option value="gemini-helium">Gemini Helium（推薦）</option>
+                    <option value="gemini-4-neon">Gemini 4 Neon（旗艦）</option>
+                    <option value="gemini-3.5-flash-lite">3.5 Flash-Lite（輕量）</option>
                   </select>
                   <button class="btn btn-sm" id="saveGeminiKeyBtn" type="button">儲存</button>
                   <button class="btn btn-sm btn-flow" id="runGeminiEnhanceBtn" type="button">🚀 AI 深度改寫</button>
@@ -1265,38 +1303,102 @@
       </section>
     </div>
 
-    <!-- TAB: AI MULTIMODAL ANALYZER (Text + Image + Gemini API Key -> Auto Prompts) -->
-    <section class="studio-grid hidden" id="aiAnalyzePanel" aria-label="AI 圖文轉音樂提示詞">
-      <!-- Left: Input Text / Image + Gemini API Key -->
+    <!-- TAB: AI MULTIMODAL ANALYZER (Text / Image / Video & YouTube URL -> Auto Prompts) -->
+    <section class="studio-grid hidden" id="aiAnalyzePanel" aria-label="AI 圖文與影片轉音樂提示詞">
+      <!-- Left: Switchable Input Mode (Text+Image OR Video/YouTube/Link) + Gemini API Key -->
       <div class="card">
         <div class="card-header">
-          <h2 class="card-title">✨ 貼入文字或圖片，由 Gemini 判定最適合的提示詞</h2>
+          <h2 class="card-title">✨ 貼入圖文或影片連結，由 Gemini 自動產出提示詞</h2>
+        </div>
+
+        <!-- Clean 2-Mode Switcher -->
+        <div class="platform-switch" style="margin-bottom:18px;" role="tablist" aria-label="AI 解析模式">
+          <button class="platform-btn active" data-platform="suno" data-ai-mode="text_image" type="button">🖼️ 圖文轉提示詞</button>
+          <button class="platform-btn" data-platform="flow" data-ai-mode="video_url" type="button">🎬 影片／連結轉提示詞</button>
         </div>
 
         <div class="stack">
-          <div class="field">
-            <label class="field-label" for="aiSourceText">
-              <span>1. 貼上任何內容（故事、課文、MV 腳本、貼文、心情筆記…）</span>
-              <span class="small muted mono" id="aiTextCounter">0/3000</span>
-            </label>
-            <textarea id="aiSourceText" rows="5" maxlength="3000" placeholder="貼上你想做成歌曲的文字內容；若只想用圖片判斷，此欄也可以留白..."></textarea>
+          <!-- MODE A: Text & Image Inputs -->
+          <div id="aiModeTextImage" class="stack">
+            <div class="field">
+              <label class="field-label" for="aiSourceText">
+                <span>1. 貼上任何內容（故事、課文、MV 腳本、貼文、心情筆記…）</span>
+                <span class="small muted mono" id="aiTextCounter">0/3000</span>
+              </label>
+              <textarea id="aiSourceText" rows="5" maxlength="3000" placeholder="貼上你想做成歌曲的文字內容；若只想用圖片判斷，此欄也可以留白..."></textarea>
+            </div>
+
+            <div class="field">
+              <div class="field-label">
+                <span>2. 上傳或貼上參考圖片（支援拖曳、點選，或直接 Ctrl+V 貼圖）</span>
+              </div>
+              <input type="file" id="aiImageInput" accept="image/*" class="hidden" />
+              <div class="dropzone" id="aiDropzone" tabindex="0" role="button" aria-label="點擊或拖曳上傳圖片">
+                <div style="font-size:15px;font-weight:600;color:var(--text);">🖼️ 點擊選擇圖片、拖曳到此，或直接按 Ctrl + V 貼上截圖</div>
+                <div class="small muted" style="margin-top:4px;">AI 會自動讀取圖片的色彩氛圍、場景故事與情緒張力，轉化為專屬曲風與編曲</div>
+              </div>
+              <div class="img-preview-box hidden" id="aiImgPreviewBox">
+                <img id="aiImgPreview" alt="已上傳的參考圖片預覽" />
+                <div class="img-preview-bar">
+                  <span id="aiImgMeta">已載入圖片</span>
+                  <button class="btn btn-xs btn-ghost" id="aiRemoveImgBtn" type="button">✕ 移除圖片</button>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div class="field">
-            <div class="field-label">
-              <span>2. 上傳或貼上參考圖片（支援拖曳、點選，或直接 Ctrl+V 貼圖）</span>
-            </div>
-            <input type="file" id="aiImageInput" accept="image/*" class="hidden" />
-            <div class="dropzone" id="aiDropzone" tabindex="0" role="button" aria-label="點擊或拖曳上傳圖片">
-              <div style="font-size:15px;font-weight:600;color:var(--text);">🖼️ 點擊選擇圖片、拖曳到此，或直接按 Ctrl + V 貼上截圖</div>
-              <div class="small muted" style="margin-top:4px;">AI 會自動讀取圖片的色彩氛圍、場景故事與情緒張力，轉化為專屬曲風與編曲（自動壓縮加速傳送）</div>
-            </div>
-            <div class="img-preview-box hidden" id="aiImgPreviewBox">
-              <img id="aiImgPreview" alt="已上傳的參考圖片預覽" />
-              <div class="img-preview-bar">
-                <span id="aiImgMeta">已載入圖片</span>
-                <button class="btn btn-xs btn-ghost" id="aiRemoveImgBtn" type="button">✕ 移除圖片</button>
+          <!-- MODE B: Video / YouTube / Media File Link Inputs -->
+          <div id="aiModeVideoUrl" class="stack hidden">
+            <div class="field">
+              <label class="field-label" for="aiMediaUrlInput">
+                <span>1. 貼上 YouTube 連結或其他公開影片／音檔／網頁連結</span>
+              </label>
+              <input type="text" id="aiMediaUrlInput" placeholder="https://www.youtube.com/watch?v=... 或 .mp4 / .mp3 / Google Drive 公開連結" />
+              <div class="small muted">支援公開 YouTube（含 Shorts / youtu.be）、直連影片音檔（MP4 / WebM / MP3 / WAV，≤ 15MB）、Google Drive 公開檔或一般文章連結。</div>
+              <!-- Instant YouTube / URL detection preview -->
+              <div class="yt-preview-card hidden" id="aiUrlPreviewCard">
+                <img id="aiYtThumb" class="hidden" alt="YouTube 影片縮圖" />
+                <div class="yt-preview-info">
+                  <span class="url-type-badge" id="aiUrlTypeBadge">YouTube 公開影片</span>
+                  <div id="aiUrlPreviewText" style="color:var(--text-2);word-break:break-all;"></div>
+                </div>
               </div>
+            </div>
+
+            <div class="field">
+              <div class="field-label">
+                <span>或：直接上傳本機影片／音檔（選填，支援 MP4 / WebM / MOV / MP3 / WAV）</span>
+              </div>
+              <input type="file" id="aiVideoFileInput" accept="video/*,audio/*" class="hidden" />
+              <div class="dropzone" id="aiVideoDropzone" tabindex="0" role="button" aria-label="點擊或拖曳上傳本機影片或音檔">
+                <div style="font-size:15px;font-weight:600;color:var(--text);">🎬 點擊選擇或拖曳本機影片／音檔（大檔案自動走 Gemini 續傳）</div>
+                <div class="small muted" style="margin-top:4px;">不公開影片或無法直連的平台（如 IG / TikTok），下載後直接拖進這裡分析最穩！</div>
+              </div>
+              <div class="img-preview-box hidden" id="aiVideoFileBox">
+                <div class="img-preview-bar" style="border-top:none;">
+                  <span id="aiVideoFileMeta">已選擇影音檔</span>
+                  <button class="btn btn-xs btn-ghost" id="aiRemoveVideoBtn" type="button">✕ 移除檔案</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label class="field-label" for="aiVideoIntentSelect">分析目標</label>
+                <select id="aiVideoIntentSelect">
+                  <option value="score_video">🎬 替這支影片設計專屬配樂／主題曲</option>
+                  <option value="match_style">🎵 拆解原片音樂風格與編曲（仿作同風格原創）</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-label" for="aiVideoRangeInput">指定分析片段（選填）</label>
+                <input type="text" id="aiVideoRangeInput" placeholder="例如：00:15 - 01:10（留空分析全片）" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="aiVideoNoteInput">補充說明或改寫方向（選填）</label>
+              <input type="text" id="aiVideoNoteInput" placeholder="例如：保留這支影片的熱血節奏，但改寫成台灣校園畢業感..." />
             </div>
           </div>
 
@@ -1314,8 +1416,9 @@
             <div class="field">
               <label class="field-label" for="aiAnalyzeModelSelect">Gemini 模型</label>
               <select id="aiAnalyzeModelSelect">
-                <option value="gemini-2.5-flash">gemini-2.5-flash（快速多模態推薦）</option>
-                <option value="gemini-2.5-pro">gemini-2.5-pro（深度文案與作詞）</option>
+                <option value="gemini-helium">gemini-helium（快速多模態推薦）</option>
+                <option value="gemini-4-neon">gemini-4-neon（旗艦深度解析）</option>
+                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite（輕量省額度）</option>
               </select>
             </div>
           </div>
@@ -1327,7 +1430,7 @@
 
           <div class="field" style="padding-top:12px;border-top:1px solid var(--border);gap:8px;">
             <div class="field-label">
-              <span>3. 輸入您的 Gemini API Key（僅存於本機瀏覽器）</span>
+              <span>輸入您的 Gemini API Key（僅存於本機瀏覽器）</span>
               <a class="api-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">🔑 免費取得 Gemini API Key ↗</a>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -1351,7 +1454,7 @@
 
         <div id="aiEmptyState" class="zh-box" style="text-align:center;padding:34px 20px;">
           <div style="font-size:16px;font-weight:700;color:var(--text);margin-bottom:8px;">尚未分析內容</div>
-          <div>在左側貼上一段文字或上傳／貼上圖片，輸入 Gemini API Key 後點擊分析，AI 會自動判斷：</div>
+          <div>在左側切換「🖼️ 圖文轉提示詞」或「🎬 影片／連結轉提示詞」，放入文字、圖片、YouTube 連結或影片檔案後點擊分析，AI 會自動產出：</div>
           <div style="margin-top:10px;color:var(--flow);">曲風與氛圍 · 最適 BPM 拍速 · 人聲配置 · Suno 英文＋中文翻譯 · Flow Music 敘事提示詞 · 專屬結構化原創歌詞</div>
         </div>
 
@@ -2040,8 +2143,10 @@
         lastFlowVariants: { narrative: '', timeline: '' },
         lastFlowVariantsZh: { narrative: '', timeline: '' },
         lastTitle: '',
+        aiMode: 'text_image', // text_image | video_url
         aiImageBase64: '',
         aiImageMime: 'image/jpeg',
+        aiVideoFile: null,
         aiLastResult: null,
         aiOutPlatform: 'suno',
         history: []
@@ -2601,7 +2706,7 @@
       }
 
       function applyPlatformView() {
-        document.querySelectorAll('.platform-btn').forEach((b) => b.classList.toggle('active', b.dataset.platform === state.platform));
+        document.querySelectorAll('#styleResultsPanel .platform-btn').forEach((b) => b.classList.toggle('active', b.dataset.platform === state.platform));
         dom.sunoView.classList.toggle('hidden', state.platform !== 'suno');
         dom.flowView.classList.toggle('hidden', state.platform !== 'flow');
         dom.splitTrackCard.classList.toggle('hidden', !(state.platform === 'suno' && dom.splitTrackCheck.checked));
@@ -2813,6 +2918,151 @@
         $('aiDropzone').classList.remove('hidden');
       }
 
+      function clearAiVideoFile() {
+        state.aiVideoFile = null;
+        $('aiVideoFileInput').value = '';
+        $('aiVideoFileBox').classList.add('hidden');
+        $('aiVideoDropzone').classList.remove('hidden');
+      }
+
+      function setAiVideoFile(file) {
+        if (!file) return;
+        const okType = file.type.startsWith('video/') || file.type.startsWith('audio/') || /\.(mp4|webm|mov|m4v|mp3|wav|m4a|ogg|flac)$/i.test(file.name);
+        if (!okType) return showToast('請選擇影片或音檔（MP4 / WebM / MOV / MP3 / WAV）');
+        state.aiVideoFile = file;
+        const mb = (file.size / (1024 * 1024)).toFixed(1);
+        $('aiVideoFileMeta').textContent = `🎬 ${file.name} (${mb} MB · ${file.size > 12 * 1024 * 1024 ? '將走 Gemini 續傳 API' : '快速直傳'})`;
+        $('aiVideoDropzone').classList.add('hidden');
+        $('aiVideoFileBox').classList.remove('hidden');
+        showToast(`已載入影音檔：${file.name}`);
+      }
+
+      /* Smart URL Classifier: YouTube / Direct Media File / Google Drive / Web Page */
+      function classifyMediaUrl(rawUrl) {
+        const u = (rawUrl || '').trim();
+        if (!u) return null;
+        let parsedUrl;
+        try { parsedUrl = new URL(u); } catch (_) { return { kind: 'invalid', raw: u }; }
+
+        // 1. YouTube (watch, youtu.be, shorts, music.youtube, embed)
+        const ytMatch = u.match(/(?:youtube\.com\/(?:watch\?.*?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+        if (ytMatch) {
+          const vid = ytMatch[1];
+          return {
+            kind: 'youtube',
+            videoId: vid,
+            normalizedUrl: `https://www.youtube.com/watch?v=${vid}`,
+            thumb: `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`,
+            label: 'YouTube 公開影片（Gemini 原生視聽解析）'
+          };
+        }
+
+        // 2. Google Drive shared file -> direct download URL
+        const gdMatch = u.match(/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)/);
+        if (gdMatch) {
+          return {
+            kind: 'direct_media',
+            normalizedUrl: `https://drive.google.com/uc?export=download&id=${gdMatch[1]}`,
+            mimeType: 'video/mp4',
+            label: 'Google Drive 公開檔案連結（已轉直連）'
+          };
+        }
+
+        // 3. Direct Media / File URL by extension
+        const path = parsedUrl.pathname.toLowerCase();
+        const extMap = [
+          [/\.mp4$|\.m4v$/, 'video/mp4', '直連 MP4 影片檔'],
+          [/\.webm$/, 'video/webm', '直連 WebM 影片檔'],
+          [/\.mov$/, 'video/quicktime', '直連 MOV 影片檔'],
+          [/\.mp3$/, 'audio/mpeg', '直連 MP3 音檔'],
+          [/\.wav$/, 'audio/wav', '直連 WAV 音檔'],
+          [/\.m4a$/, 'audio/mp4', '直連 M4A 音檔'],
+          [/\.ogg$/, 'audio/ogg', '直連 OGG 音檔'],
+          [/\.pdf$/, 'application/pdf', '直連 PDF 文件'],
+          [/\.png$/, 'image/png', '直連 PNG 圖片'],
+          [/\.jpe?g$|\.webp$/, 'image/jpeg', '直連圖片檔']
+        ];
+        for (const [rx, mime, label] of extMap) {
+          if (rx.test(path)) {
+            return { kind: 'direct_media', normalizedUrl: u, mimeType: mime, label: `${label}（Gemini 直接讀取）` };
+          }
+        }
+
+        // 4. Other general web link -> use Gemini url_context tool
+        return { kind: 'webpage', normalizedUrl: u, label: '一般網頁連結（使用 Gemini 網頁內容解析）' };
+      }
+
+      function updateUrlPreviewUI() {
+        const info = classifyMediaUrl($('aiMediaUrlInput').value);
+        const card = $('aiUrlPreviewCard');
+        const thumb = $('aiYtThumb');
+        if (!info || info.kind === 'invalid') {
+          card.classList.add('hidden');
+          return;
+        }
+        card.classList.remove('hidden');
+        $('aiUrlTypeBadge').textContent = info.label;
+        $('aiUrlPreviewText').textContent = info.normalizedUrl;
+        if (info.kind === 'youtube') {
+          thumb.src = info.thumb;
+          thumb.classList.remove('hidden');
+        } else {
+          thumb.classList.add('hidden');
+        }
+      }
+
+      function fileToBase64(file) {
+        return new Promise((resolve, reject) => {
+          const r = new FileReader();
+          r.onload = () => resolve(String(r.result).split(',')[1]);
+          r.onerror = () => reject(new Error('無法讀取本機檔案'));
+          r.readAsDataURL(file);
+        });
+      }
+
+      /* Resumable Upload for larger local video/audio files via Gemini Files API */
+      async function uploadMediaViaGeminiFilesApi(file, apiKey, onProgress) {
+        const mimeType = file.type || (/\.(mp3)$/i.test(file.name) ? 'audio/mpeg' : /\.(wav)$/i.test(file.name) ? 'audio/wav' : 'video/mp4');
+        onProgress('⏳ 1/3 正在建立 Gemini 檔案上傳連線...');
+        const initResp = await fetch(`https://generativelanguage.googleapis.com/upload/v1beta/files?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: {
+            'X-Goog-Upload-Protocol': 'resumable',
+            'X-Goog-Upload-Command': 'start',
+            'X-Goog-Upload-Header-Content-Length': String(file.size),
+            'X-Goog-Upload-Header-Content-Type': mimeType,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ file: { display_name: file.name || 'uploaded_media' } })
+        });
+        if (!initResp.ok) throw new Error(`無法啟動檔案上傳（HTTP ${initResp.status}）`);
+        const uploadUrl = initResp.headers.get('X-Goog-Upload-URL') || initResp.headers.get('x-goog-upload-url');
+        if (!uploadUrl) throw new Error('伺服器未回傳上傳位址（請改用較小檔案或 YouTube 連結）');
+
+        onProgress(`⏳ 2/3 正在上傳 ${(file.size / (1024 * 1024)).toFixed(1)} MB 影音檔至 Google 伺服器...`);
+        const upResp = await fetch(uploadUrl, {
+          method: 'POST',
+          headers: { 'X-Goog-Upload-Offset': '0', 'X-Goog-Upload-Command': 'upload, finalize' },
+          body: file
+        });
+        if (!upResp.ok) throw new Error(`影音檔上傳失敗（HTTP ${upResp.status}）`);
+        const upJson = await upResp.json();
+        const fileUri = upJson?.file?.uri;
+        const fileName = upJson?.file?.name;
+        if (!fileUri || !fileName) throw new Error('上傳完成但未取得 file_uri');
+
+        // Poll until ACTIVE (videos need brief transcoding)
+        for (let attempt = 0; attempt < 30; attempt++) {
+          const metaResp = await fetch(`https://generativelanguage.googleapis.com/v1beta/${fileName}?key=${encodeURIComponent(apiKey)}`);
+          const meta = await metaResp.json();
+          if (meta.state === 'ACTIVE') return { fileUri, mimeType };
+          if (meta.state === 'FAILED') throw new Error('Google 無法轉碼此影片格式，請改用標準 MP4');
+          onProgress(`⏳ 2/3 等待 Google 處理影片中（第 ${attempt + 1} 次檢查）...`);
+          await new Promise((r) => setTimeout(r, 2500));
+        }
+        throw new Error('影片處理逾時，請改用較短片段或 YouTube 連結');
+      }
+
       function parseGeminiJsonSafe(text) {
         const cleaned = String(text || '').trim().replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim();
         return JSON.parse(cleaned);
@@ -2872,11 +3122,17 @@
       }
 
       async function runMultimodalAnalyze() {
+        const isVideoMode = state.aiMode === 'video_url';
         const srcText = $('aiSourceText').value.trim();
         const hasImg = Boolean(state.aiImageBase64);
+        const mediaUrlInfo = classifyMediaUrl($('aiMediaUrlInput').value);
+        const hasVideoFile = Boolean(state.aiVideoFile);
         const apiKey = $('aiAnalyzeKeyInput').value.trim() || dom.geminiKeyInput.value.trim();
 
-        if (!srcText && !hasImg) return showToast('請先貼上一段文字或上傳一張圖片！');
+        if (!isVideoMode && !srcText && !hasImg) return showToast('請先貼上一段文字或上傳一張圖片！');
+        if (isVideoMode && (!mediaUrlInfo || mediaUrlInfo.kind === 'invalid') && !hasVideoFile) {
+          return showToast('請先貼上有效的 YouTube／檔案連結，或上傳本機影片／音檔！');
+        }
         if (!apiKey) return showToast('請先填入您的 Gemini API Key（可點右上免費取得連結）');
 
         saveSharedGeminiKey(apiKey);
@@ -2892,8 +3148,19 @@
         const roleIds = VOCAL_ROLES.map((r) => r.id).join(', ');
         const timbreIds = VOCAL_TIMBRES.map((t) => t.id).join(', ');
 
+        const videoIntent = $('aiVideoIntentSelect').value;
+        const videoRange = $('aiVideoRangeInput').value.trim();
+        const videoNote = $('aiVideoNoteInput').value.trim();
+        const videoGoalDirective = isVideoMode
+          ? (videoIntent === 'match_style'
+              ? 'ANALYSIS GOAL: Carefully listen to and observe the video/audio music style, tempo (BPM), groove, instruments, vocal delivery, and production texture. Reverse-engineer an ORIGINAL, copyright-safe Suno & Flow Music prompt in the same sonic style (NEVER mention copyrighted artist/band/song names).'
+              : 'ANALYSIS GOAL: Watch the video visuals, pacing, lighting, story arc, and emotional tone, and compose the IDEAL original soundtrack / MV theme song prompt that elevates this video.')
+            + (videoRange ? `\nFOCUS TIMESTAMP RANGE: Concentrate especially on ${videoRange}.` : '')
+            + (videoNote ? `\nUSER EXTRA DIRECTION: ${videoNote}` : '')
+          : 'Analyze the user\'s provided text and/or image deeply (visual lighting, colors, story, emotional arc, setting, energy) and determine the IDEAL musical direction.';
+
         const sysPrompt = `You are a world-class music director specializing in Suno v4.5/v5 and Google Flow Music (Lyria 4).
-Analyze the user's provided text and/or image deeply (visual lighting, colors, story, emotional arc, setting, energy) and determine the IDEAL musical direction.
+${videoGoalDirective}
 Target language: ${targetLang === 'instrumental' ? 'Purely instrumental (no vocals)' : targetLang}.
 ${(twLock && targetLang === 'zh-TW') ? 'CRITICAL PRONUNCIATION RULE: For Taiwanese Mandarin singing, suno_style and flow_music_prompt MUST specify "authentic Taiwanese Mandarin (native Taipei Mandopop accent, soft natural Taiwanese pronunciation)", and suno_exclude MUST include "northern Beijing accent, heavy erhua retroflex pronunciation".' : ''}
 
@@ -2906,7 +3173,7 @@ Choose best matching IDs strictly from these lists:
 Return ONLY valid JSON (no markdown fences) with these exact keys:
 {
   "title": "evocative song title in target language",
-  "analysis_zh": "2-3 concise sentences in Traditional Chinese explaining what you observed in the text/image and why this genre, BPM, instrumentation, and vocal style fit best",
+  "analysis_zh": "2-3 concise sentences in Traditional Chinese explaining what you observed in the content/video/audio and why this genre, BPM, instrumentation, and vocal style fit best",
   "genre_id": "one id from genre_id list",
   "mood_id": "one id from mood_id list",
   "vocal_role_id": "one id from vocal_role_id list",
@@ -2919,30 +3186,60 @@ Return ONLY valid JSON (no markdown fences) with these exact keys:
   "suno_exclude_zh": "Traditional Chinese translation of suno_exclude",
   "flow_music_prompt": "natural English 6-layer Google Flow Music (Lyria 4) narrative prompt covering Genre/Era, Mood, Instrumentation, Tempo/Rhythm, Vocals/Language, and Subject/Arrangement Arc",
   "flow_music_prompt_zh": "accurate, natural Traditional Chinese translation of flow_music_prompt",
-  "lyrics": "${targetLang === 'instrumental' ? '[Intro]\\n[Main Theme]\\n[Bridge]\\n[Outro]' : `original, vivid, singable structured lyrics strictly in ${targetLang} with [Intro], [Verse 1], [Pre-Chorus], [Chorus], [Verse 2], [Bridge], [Outro] tags inspired directly by the user's text/image`}"
+  "lyrics": "${targetLang === 'instrumental' ? '[Intro]\\n[Main Theme]\\n[Bridge]\\n[Outro]' : `original, vivid, singable structured lyrics strictly in ${targetLang} with [Intro], [Verse 1], [Pre-Chorus], [Chorus], [Verse 2], [Bridge], [Outro] tags inspired directly by the user's input`}"
 }`;
 
         const parts = [{ text: sysPrompt }];
-        if (srcText) parts.push({ text: `User text content:\n${srcText}` });
-        if (hasImg) parts.push({ inline_data: { mime_type: state.aiImageMime, data: state.aiImageBase64 } });
+        const reqBody = {
+          contents: [{ parts }],
+          generationConfig: { responseMimeType: 'application/json', temperature: 0.75 }
+        };
 
         try {
+          if (!isVideoMode) {
+            if (srcText) parts.push({ text: `User text content:\n${srcText}` });
+            if (hasImg) parts.push({ inline_data: { mime_type: state.aiImageMime, data: state.aiImageBase64 } });
+          } else {
+            // Video / Link mode
+            if (mediaUrlInfo && mediaUrlInfo.kind === 'youtube') {
+              parts.push({ file_data: { file_uri: mediaUrlInfo.normalizedUrl } });
+            } else if (mediaUrlInfo && mediaUrlInfo.kind === 'direct_media') {
+              parts.push({ file_data: { mime_type: mediaUrlInfo.mimeType, file_uri: mediaUrlInfo.normalizedUrl } });
+            } else if (mediaUrlInfo && mediaUrlInfo.kind === 'webpage') {
+              parts.push({ text: `Reference URL to inspect and base the music on: ${mediaUrlInfo.normalizedUrl}` });
+              reqBody.tools = [{ url_context: {} }];
+              // Note: some endpoints disallow responseMimeType with tools; keep prompt strict JSON
+              delete reqBody.generationConfig.responseMimeType;
+            }
+
+            if (hasVideoFile) {
+              const f = state.aiVideoFile;
+              if (f.size <= 12 * 1024 * 1024) {
+                btn.textContent = '⏳ 正在編碼影音檔並送出解析...';
+                const b64 = await fileToBase64(f);
+                const mime = f.type || (/\.(mp3)$/i.test(f.name) ? 'audio/mpeg' : /\.(wav)$/i.test(f.name) ? 'audio/wav' : 'video/mp4');
+                parts.push({ inline_data: { mime_type: mime, data: b64 } });
+              } else {
+                const { fileUri, mimeType } = await uploadMediaViaGeminiFilesApi(f, apiKey, (msg) => { btn.textContent = msg; });
+                parts.push({ file_data: { mime_type: mimeType, file_uri: fileUri } });
+              }
+              btn.textContent = '⏳ 3/3 Gemini 正在分析畫面、節奏與情緒...';
+            }
+          }
+
           const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ parts }],
-              generationConfig: { responseMimeType: 'application/json', temperature: 0.75 }
-            })
+            body: JSON.stringify(reqBody)
           });
           if (!resp.ok) {
             const errBody = await resp.text().catch(() => '');
-            if (resp.status === 400 || resp.status === 403) throw new Error('API Key 無效或權限不足，請確認金鑰是否正確');
+            if (resp.status === 400 || resp.status === 403) throw new Error('API Key 無效、模型不支援或連結非公開影片（YouTube 須設為公開）');
             if (resp.status === 429) throw new Error('目前免費額度請求過於頻繁，請稍候再試');
-            throw new Error(`HTTP ${resp.status} ${errBody.slice(0, 80)}`);
+            throw new Error(`HTTP ${resp.status} ${errBody.slice(0, 90)}`);
           }
           const data = await resp.json();
-          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          const rawText = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('\n') || '';
           const res = parseGeminiJsonSafe(rawText);
           state.aiLastResult = res;
 
@@ -2980,7 +3277,7 @@ Return ONLY valid JSON (no markdown fences) with these exact keys:
           applyAiAnalysisToStudio(res, null);
           state.history.unshift({
             id: Date.now(), time: new Date().toLocaleString('zh-TW', { hour12: false }),
-            title: `✨ ${res.title || 'AI 圖文解析'}`, genreLabel: gObj.label.split(' (')[0],
+            title: `${isVideoMode ? '🎬' : '✨'} ${res.title || 'AI 靈感解析'}`, genreLabel: gObj.label.split(' (')[0],
             bpm: parseInt(res.bpm, 10) || 100, sunoPrompt: res.suno_style || '',
             flowPrompt: res.flow_music_prompt || '', snapshot: captureFormSnapshot()
           });
@@ -3375,7 +3672,7 @@ Return ONLY JSON: {"title":"","suno_style":"","suno_style_zh":"","suno_exclude":
 
       function bindEvents() {
         document.querySelectorAll('.nav-tab').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
-        document.querySelectorAll('.platform-btn').forEach((b) => b.addEventListener('click', () => { state.platform = b.dataset.platform; applyPlatformView(); }));
+        document.querySelectorAll('#styleResultsPanel .platform-btn').forEach((b) => b.addEventListener('click', () => { state.platform = b.dataset.platform; applyPlatformView(); }));
 
         document.querySelectorAll('.preset-pill').forEach((chip) => {
           chip.addEventListener('click', () => {
@@ -3473,6 +3770,30 @@ Return ONLY JSON: {"title":"","suno_style":"","suno_style_zh":"","suno_exclude":
         $('aiSaveKeyBtn').addEventListener('click', () => saveSharedGeminiKey($('aiAnalyzeKeyInput').value));
         $('runGeminiEnhanceBtn').addEventListener('click', runGeminiEnhancement);
         $('runAiAnalyzeBtn').addEventListener('click', runMultimodalAnalyze);
+
+        // Multimodal Mode Switcher (Text/Image vs Video/URL)
+        document.querySelectorAll('[data-ai-mode]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.aiMode = btn.dataset.aiMode;
+            document.querySelectorAll('[data-ai-mode]').forEach((b) => b.classList.toggle('active', b === btn));
+            $('aiModeTextImage').classList.toggle('hidden', state.aiMode !== 'text_image');
+            $('aiModeVideoUrl').classList.toggle('hidden', state.aiMode !== 'video_url');
+          });
+        });
+
+        // Video URL live detection & Local Video/Audio upload
+        $('aiMediaUrlInput').addEventListener('input', updateUrlPreviewUI);
+        const vdz = $('aiVideoDropzone');
+        vdz.addEventListener('click', () => $('aiVideoFileInput').click());
+        vdz.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('aiVideoFileInput').click(); } });
+        $('aiVideoFileInput').addEventListener('change', (e) => { if (e.target.files?.[0]) setAiVideoFile(e.target.files[0]); });
+        vdz.addEventListener('dragover', (e) => { e.preventDefault(); vdz.classList.add('dragover'); });
+        vdz.addEventListener('dragleave', () => vdz.classList.remove('dragover'));
+        vdz.addEventListener('drop', (e) => {
+          e.preventDefault(); vdz.classList.remove('dragover');
+          if (e.dataTransfer?.files?.[0]) setAiVideoFile(e.dataTransfer.files[0]);
+        });
+        $('aiRemoveVideoBtn').addEventListener('click', clearAiVideoFile);
 
         // Multimodal Text/Image upload, drag-and-drop & Ctrl+V paste
         $('aiSourceText').addEventListener('input', () => { $('aiTextCounter').textContent = `${$('aiSourceText').value.length}/3000`; });
