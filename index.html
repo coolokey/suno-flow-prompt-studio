@@ -2,7 +2,8 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f4f6f9" id="metaThemeColor" />
   <title>大貿險家｜音構工坊 · Google Flow Music (Lyria 4) × Suno 提示詞工具</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23f59e0b'/%3E%3Cstop offset='52%25' stop-color='%23fbbf24'/%3E%3Cstop offset='100%25' stop-color='%232dd4bf'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='1.5' y='1.5' width='41' height='41' rx='11.5' fill='%2312151e' stroke='url(%23g)' stroke-width='2'/%3E%3Ccircle cx='22' cy='22' r='13.5' fill='none' stroke='%232dd4bf' stroke-width='1.4' stroke-opacity='0.55'/%3E%3Cpolygon points='22,7.5 26.2,19 22,22 17.8,19' fill='%23fbbf24'/%3E%3Cpolygon points='22,36.5 17.8,25 22,22 26.2,25' fill='%232dd4bf'/%3E%3Cpolygon points='36.5,22 25,25.5 22,22 25,18.5' fill='%232dd4bf' fill-opacity='0.75'/%3E%3Cpolygon points='7.5,22 19,18.5 22,22 19,25.5' fill='%23f59e0b' fill-opacity='0.75'/%3E%3Ccircle cx='22' cy='22' r='2.6' fill='%230f1116' stroke='%23fde68a' stroke-width='1.6'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -975,6 +976,367 @@
     .muted { color: var(--text-3); }
     .small { font-size: 13.5px; }
     .mono { font-family: var(--mono); }
+
+    /* ============================================================
+       MOBILE & TABLET RESPONSIVE ENHANCEMENTS
+       (Strictly scoped below 1100px — Desktop >= 1100px untouched!)
+       ============================================================ */
+
+    /* Mobile Bottom Tab Bar (Hidden on Tablet & Desktop) */
+    .mobile-bottom-nav {
+      display: none;
+    }
+
+    /* Short icon labels only shown on compact phones */
+    .tool-text-short { display: none; }
+
+    /* Tablet Landscape (980px – 1099px): Keep crisp single-row header */
+    @media (max-width: 1099px) {
+      .header-inner {
+        padding: 10px 16px;
+        gap: 10px;
+      }
+      .brand-name-main { font-size: 18px; }
+      .brand-logo-svg { width: 36px; height: 36px; }
+      .nav-tab {
+        padding: 7px 11px;
+        font-size: 13.5px;
+        white-space: nowrap;
+      }
+      .header-tools {
+        gap: 4px;
+        flex-wrap: nowrap;
+      }
+      .header-tools .btn-sm {
+        padding: 6px 9px;
+        font-size: 12.5px;
+        white-space: nowrap;
+      }
+      .main {
+        padding: 18px 16px 56px;
+      }
+      .platform-btn {
+        font-size: 14px;
+        padding: 10px 10px;
+        line-height: 1.3;
+      }
+      .preset-strip {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 4px;
+        scroll-snap-type: x proximity;
+      }
+      .preset-strip::-webkit-scrollbar { display: none; }
+      .preset-label, .preset-pill {
+        flex-shrink: 0;
+        white-space: nowrap;
+        scroll-snap-align: start;
+      }
+    }
+
+    /* Tablet Portrait (768px – 979px): Clean 2-row header, never 3 rows */
+    @media (max-width: 979px) {
+      .header-inner {
+        gap: 10px;
+      }
+      .brand { order: 1; }
+      .header-tools { order: 2; margin-left: auto; }
+      .nav-tabs {
+        order: 3;
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .nav-tab {
+        text-align: center;
+        justify-content: center;
+        padding: 8px 6px;
+        font-size: 14px;
+        min-height: 40px;
+      }
+    }
+
+    /* Phones (<= 767px): App-like compact top bar + thumb-zone bottom tab bar */
+    @media (max-width: 767px) {
+      .header-inner {
+        padding: 9px 12px;
+        gap: 8px;
+        flex-wrap: nowrap;
+      }
+      .brand {
+        gap: 8px;
+        min-width: 0;
+        flex: 1;
+      }
+      .brand-logo-svg {
+        width: 34px;
+        height: 34px;
+      }
+      .brand-name-main {
+        font-size: 17px;
+        letter-spacing: 0.01em;
+        white-space: nowrap;
+      }
+      .brand-sig {
+        font-size: 10.5px;
+        padding: 2px 6px;
+        white-space: nowrap;
+      }
+      .brand-sub { display: none; }
+
+      /* Hide top tab row on phones; replaced by fixed Bottom Tab Bar */
+      .header .nav-tabs { display: none; }
+
+      .header-tools {
+        gap: 6px;
+        flex-shrink: 0;
+        flex-wrap: nowrap;
+      }
+      .header-tools .btn {
+        min-width: 40px;
+        min-height: 40px;
+        padding: 0 9px;
+        font-size: 15px;
+        border-radius: 10px;
+        white-space: nowrap;
+        background: var(--surface-2);
+        border-color: var(--border);
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .tool-text-full { display: none; }
+      .tool-text-short { display: inline; font-size: 12.5px; font-weight: 700; margin-left: 2px; font-variant-numeric: tabular-nums; }
+
+      /* Touch-friendly tap targets & zero double-tap zoom delay */
+      button, a.btn, select, input, textarea {
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+      }
+      button:active, a.btn:active {
+        opacity: 0.85;
+      }
+      select, input[type="text"], input[type="password"], textarea {
+        scroll-margin-top: 76px;
+      }
+      .bpm-num {
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Fixed thumb-zone Bottom Navigation Bar */
+      .mobile-bottom-nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 45;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        background: var(--header-bg);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-top: 1px solid var(--border);
+        padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+        gap: 4px;
+        box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.06);
+      }
+      .mb-tab {
+        appearance: none;
+        border: none;
+        background: transparent;
+        color: var(--text-3);
+        font-family: var(--font);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        padding: 6px 2px;
+        min-height: 48px;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: background 0.14s ease, color 0.14s ease;
+      }
+      .mb-tab .mb-ico { font-size: 18px; line-height: 1.1; }
+      .mb-tab .mb-lbl { font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+      .mb-tab.active {
+        background: var(--flow-bg);
+        color: var(--flow-text);
+      }
+
+      /* Spacious yet tight mobile canvas; room for bottom tab bar */
+      .main {
+        padding: 12px 12px calc(88px + env(safe-area-inset-bottom, 0px));
+      }
+      .preset-strip {
+        margin-bottom: 14px;
+        gap: 7px;
+        margin-left: -12px;
+        margin-right: -12px;
+        padding: 2px 12px 6px;
+      }
+      .preset-pill {
+        padding: 8px 13px;
+        font-size: 13.5px;
+        min-height: 38px;
+      }
+      .studio-grid { gap: 14px; }
+      .card {
+        padding: 16px 14px;
+        border-radius: 13px;
+      }
+      .card-header {
+        margin-bottom: 14px;
+        gap: 8px;
+      }
+      .card-title { font-size: 16.5px; line-height: 1.35; }
+
+      /* Prevent iOS Safari zoom on input focus */
+      select, input[type="text"], input[type="password"], textarea {
+        font-size: 16px;
+        padding: 11px 12px;
+      }
+      .mono-box {
+        font-size: 14px;
+        line-height: 1.6;
+      }
+
+      /* Larger comfortable touch targets */
+      .btn-play-inline {
+        min-height: 32px;
+        padding: 4px 12px;
+        font-size: 12.5px;
+        white-space: nowrap;
+      }
+      .inst-chip button {
+        min-height: 38px;
+        padding: 6px 10px;
+      }
+      .inst-chip .inst-play {
+        min-width: 34px;
+        min-height: 38px;
+      }
+      .ex-chip {
+        min-height: 36px;
+        padding: 6px 11px;
+      }
+      .platform-switch {
+        gap: 6px;
+        padding: 4px;
+      }
+      .platform-btn {
+        font-size: 13.5px;
+        padding: 10px 8px;
+        min-height: 44px;
+        white-space: normal;
+        text-align: center;
+        line-height: 1.25;
+      }
+      .seg-mini {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+      }
+      .seg-mini button {
+        padding: 8px 6px;
+        font-size: 13px;
+        min-height: 38px;
+        white-space: nowrap;
+      }
+      .meta-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+      .cmd-item {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .cmd-item .btn { align-self: flex-end; }
+      .yt-preview-card {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .yt-preview-card img {
+        width: 100%;
+        height: auto;
+        max-height: 180px;
+      }
+
+      /* Guide table -> clean stacked comparison cards on phones */
+      .guide-table,
+      .guide-table tbody,
+      .guide-table tr,
+      .guide-table td {
+        display: block;
+        width: 100%;
+      }
+      .guide-table thead { display: none; }
+      .guide-table tr {
+        background: var(--inset);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin-bottom: 12px;
+      }
+      .guide-table td {
+        padding: 8px 0;
+        border-bottom: 1px dashed var(--border);
+        font-size: 14.5px;
+        line-height: 1.6;
+      }
+      .guide-table td:last-child { border-bottom: none; padding-bottom: 2px; }
+      .guide-table td:first-child {
+        padding-top: 2px;
+        font-size: 15.5px;
+        color: var(--text);
+        border-bottom: 1px solid var(--border);
+      }
+      .guide-table td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 12px;
+        font-weight: 700;
+        margin-bottom: 3px;
+      }
+      .guide-table td[data-label^="🟢"]::before { color: var(--flow-text); }
+      .guide-table td[data-label^="🟠"]::before { color: var(--suno-text); }
+
+      /* Toast above mobile bottom nav bar */
+      .toast-stack {
+        bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+        left: 12px;
+        right: 12px;
+        align-items: stretch;
+      }
+      .toast { text-align: center; }
+
+      /* Modal comfortable mobile sheet with contained overscroll */
+      .modal-backdrop { padding: 12px; align-items: end; overscroll-behavior: contain; }
+      .modal-card {
+        padding: 18px 16px;
+        max-height: 85vh;
+        border-radius: 16px;
+        overscroll-behavior: contain;
+      }
+    }
+
+    /* Narrow phones (<= 430px, e.g. 360px Android): prevent header crowding */
+    @media (max-width: 430px) {
+      .brand-sig { display: none; }
+      .brand-name-main { font-size: 16.5px; }
+      .header-tools { gap: 4px; }
+      .header-tools .btn { min-width: 38px; min-height: 38px; padding: 0 7px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1035,10 +1397,10 @@
       </nav>
 
       <div class="header-tools">
-        <button class="btn btn-ghost btn-sm" id="themeToggleBtn" type="button" title="切換明亮／深色主題">🌙 深色</button>
-        <button class="btn btn-ghost btn-sm" id="randomFillBtn" type="button">🎲 隨機</button>
-        <button class="btn btn-ghost btn-sm" id="openHistoryBtn" type="button">🕘 紀錄 (<span id="historyCountBadge">0</span>)</button>
-        <button class="btn btn-ghost btn-sm" id="resetBtn" type="button">↺ 重設</button>
+        <button class="btn btn-ghost btn-sm" id="themeToggleBtn" type="button" title="切換明亮／深色主題" aria-label="切換明亮或深色主題"><span class="tool-ico">🌙</span><span class="tool-text-full"> 深色</span></button>
+        <button class="btn btn-ghost btn-sm" id="randomFillBtn" type="button" title="隨機靈感" aria-label="隨機靈感"><span class="tool-ico">🎲</span><span class="tool-text-full"> 隨機</span></button>
+        <button class="btn btn-ghost btn-sm" id="openHistoryBtn" type="button" title="生成紀錄" aria-label="查看生成紀錄"><span class="tool-ico">🕘</span><span class="tool-text-full"> 紀錄 (<span id="historyCountBadge">0</span>)</span><span class="tool-text-short" id="historyCountBadgeMobile">0</span></button>
+        <button class="btn btn-ghost btn-sm" id="resetBtn" type="button" title="重設選項" aria-label="重設所有選項"><span class="tool-ico">↺</span><span class="tool-text-full"> 重設</span></button>
       </div>
     </div>
   </header>
@@ -1668,23 +2030,23 @@
           <tbody>
             <tr>
               <td><strong>風格提示詞</strong></td>
-              <td>支援完整<strong>六層自然英文敘事</strong>與<strong>時間軸動態編排</strong>（<span class="mono">0:00–0:15...</span>），音樂結構最細膩自然。</td>
-              <td>支援 1,000 字元逗號規格（重要曲風放最前），亦保留 200 字精簡版。</td>
+              <td data-label="🟢 Google Flow Music (Lyria 4)">支援完整<strong>六層自然英文敘事</strong>與<strong>時間軸動態編排</strong>（<span class="mono">0:00–0:15...</span>），音樂結構最細膩自然。</td>
+              <td data-label="🟠 Suno (v4.5 / v5)">支援 1,000 字元逗號規格（重要曲風放最前），亦保留 200 字精簡版。</td>
             </tr>
             <tr>
               <td><strong>局部修改方式</strong></td>
-              <td>生完初版免重做！直接貼上本工具產出的 <strong>3 句對話微調指令</strong>（如橋段加獨奏、修正口音、收緊結尾）。</td>
-              <td>貼入 <strong>Exclude Styles</strong>（絕不寫 <span class="mono">no / don't</span>）排除不要的元素，或使用 Replace Section。</td>
+              <td data-label="🟢 Google Flow Music (Lyria 4)">生完初版免重做！直接貼上本工具產出的 <strong>3 句對話微調指令</strong>（如橋段加獨奏、修正口音、收緊結尾）。</td>
+              <td data-label="🟠 Suno (v4.5 / v5)">貼入 <strong>Exclude Styles</strong>（絕不寫 <span class="mono">no / don't</span>）排除不要的元素，或使用 Replace Section。</td>
             </tr>
             <tr>
               <td><strong>台灣中文發音</strong></td>
-              <td>預設要求自然台北華語口音與柔和咬字；若初版偏腔可貼上微調指令修正，並搭配 Sing 同音版歌詞。</td>
-              <td>預設寫入台灣華語流行腔並排除北方捲舌兒化音；搭配 Sing 同音版防破音字唱歪。</td>
+              <td data-label="🟢 Google Flow Music (Lyria 4)">預設要求自然台北華語口音與柔和咬字；若初版偏腔可貼上微調指令修正，並搭配 Sing 同音版歌詞。</td>
+              <td data-label="🟠 Suno (v4.5 / v5)">預設寫入台灣華語流行腔並排除北方捲舌兒化音；搭配 Sing 同音版防破音字唱歪。</td>
             </tr>
             <tr>
               <td><strong>雙人對唱／參考音檔</strong></td>
-              <td>可直接上傳 5–20 秒哼唱或節奏參考音檔鎖定旋律，或同 BPM 分段生成。</td>
-              <td>展開「進階微調」勾選<strong>雙人拆軌模式</strong>，各自同 BPM 生兩首再接軌最不串音。</td>
+              <td data-label="🟢 Google Flow Music (Lyria 4)">可直接上傳 5–20 秒哼唱或節奏參考音檔鎖定旋律，或同 BPM 分段生成。</td>
+              <td data-label="🟠 Suno (v4.5 / v5)">展開「進階微調」勾選<strong>雙人拆軌模式</strong>，各自同 BPM 生兩首再接軌最不串音。</td>
             </tr>
           </tbody>
         </table>
@@ -1705,6 +2067,26 @@
       <div class="stack" id="historyList"></div>
     </div>
   </div>
+
+  <!-- Mobile-Only Fixed Bottom Tab Bar (Hidden >= 768px; Desktop Untouched!) -->
+  <nav class="mobile-bottom-nav" role="tablist" aria-label="手機版主選單">
+    <button class="mb-tab active" data-tab="style" role="tab" aria-selected="true" type="button">
+      <span class="mb-ico">🎛️</span>
+      <span class="mb-lbl">風格</span>
+    </button>
+    <button class="mb-tab" data-tab="ai_analyze" role="tab" aria-selected="false" type="button">
+      <span class="mb-ico">✨</span>
+      <span class="mb-lbl">圖文影片</span>
+    </button>
+    <button class="mb-tab" data-tab="lyrics" role="tab" aria-selected="false" type="button">
+      <span class="mb-ico">📝</span>
+      <span class="mb-lbl">歌詞校音</span>
+    </button>
+    <button class="mb-tab" data-tab="guide" role="tab" aria-selected="false" type="button">
+      <span class="mb-ico">📖</span>
+      <span class="mb-lbl">秘訣</span>
+    </button>
+  </nav>
 
   <div class="toast-stack" id="toastStack" aria-live="polite"></div>
 
@@ -2980,6 +3362,7 @@
 
       function renderHistory() {
         dom.historyCountBadge.textContent = state.history.length;
+        if ($('historyCountBadgeMobile')) $('historyCountBadgeMobile').textContent = state.history.length;
         if (!state.history.length) {
           dom.historyList.innerHTML = '<div class="small muted">目前尚無紀錄，按「生成高精準提示詞」即會自動保存。</div>';
           return;
@@ -3789,7 +4172,7 @@ Return ONLY JSON: {"title":"","suno_style":"","suno_style_zh":"","suno_exclude":
 
       function switchTab(tabName) {
         state.tab = tabName;
-        document.querySelectorAll('.nav-tab').forEach((b) => {
+        document.querySelectorAll('.nav-tab, .mb-tab').forEach((b) => {
           const active = b.dataset.tab === tabName;
           b.classList.toggle('active', active);
           b.setAttribute('aria-selected', String(active));
@@ -3801,6 +4184,7 @@ Return ONLY JSON: {"title":"","suno_style":"","suno_style_zh":"","suno_exclude":
         dom.styleResultsPanel.classList.toggle('hidden', tabName !== 'style');
         dom.lyricsResultsPanel.classList.toggle('hidden', tabName !== 'lyrics');
         dom.guidePanel.classList.toggle('hidden', tabName !== 'guide');
+        if (window.innerWidth <= 767) window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
       function fullReset() {
@@ -3836,7 +4220,7 @@ Return ONLY JSON: {"title":"","suno_style":"","suno_style_zh":"","suno_exclude":
       }
 
       function bindEvents() {
-        document.querySelectorAll('.nav-tab').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+        document.querySelectorAll('.nav-tab, .mb-tab').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
         document.querySelectorAll('#styleResultsPanel .platform-btn').forEach((b) => b.addEventListener('click', () => { state.platform = b.dataset.platform; applyPlatformView(); }));
 
         document.querySelectorAll('.preset-pill').forEach((chip) => {
@@ -4012,7 +4396,11 @@ Return ONLY JSON: {"title":"","suno_style":"","suno_style_zh":"","suno_exclude":
           document.documentElement.toggleAttribute('data-theme', isDark);
           if (isDark) document.documentElement.setAttribute('data-theme', 'dark');
           else document.documentElement.removeAttribute('data-theme');
-          $('themeToggleBtn').textContent = isDark ? '☀️ 明亮' : '🌙 深色';
+          const tc = $('metaThemeColor');
+          if (tc) tc.setAttribute('content', isDark ? '#0f1116' : '#f4f6f9');
+          $('themeToggleBtn').innerHTML = isDark
+            ? '<span class="tool-ico">☀️</span><span class="tool-text-full"> 明亮</span>'
+            : '<span class="tool-ico">🌙</span><span class="tool-text-full"> 深色</span>';
           try { localStorage.setItem(STORAGE_THEME, isDark ? 'dark' : 'light'); } catch (_) {}
         };
         try {
